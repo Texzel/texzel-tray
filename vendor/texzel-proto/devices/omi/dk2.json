@@ -1,0 +1,120 @@
+{
+  "$schema": "../profile.schema.json",
+  "schema": 1,
+  "id": "omi/dk2",
+  "revision": 1,
+  "name": "Omi DK2",
+  "capability_model": "Omi DK2",
+  "boards": [
+    "xiao_sense"
+  ],
+  "clusters": {
+    "audio.in": {
+      "rev": 1,
+      "values": {
+        "mic": "pdm"
+      }
+    },
+    "audio.out": {
+      "rev": 1,
+      "features": [
+        "tone"
+      ],
+      "unconfirmed_features": [
+        "speaker"
+      ],
+      "note": "The amplifier of the Audio BFF plays the cue tones."
+    },
+    "buttons": {
+      "rev": 1,
+      "features": [
+        "single",
+        "double",
+        "triple",
+        "hold"
+      ],
+      "values": {
+        "count": 1
+      }
+    },
+    "haptic": {
+      "rev": 1,
+      "features": [
+        "patterns"
+      ],
+      "values": {
+        "simulated": true,
+        "via": "audio.out"
+      },
+      "note": "There is no motor. Tone patterns stand in for it when the runtime plays a haptic pattern."
+    },
+    "led": {
+      "rev": 1,
+      "values": {
+        "colours": [
+          "red"
+        ]
+      }
+    },
+    "motion": {
+      "rev": 1,
+      "features": [
+        "wake"
+      ],
+      "values": {
+        "imu": "LSM6DS3TR-C"
+      }
+    },
+    "storage": {
+      "rev": 1,
+      "features": [
+        "removable"
+      ],
+      "values": {
+        "type": "sd_card",
+        "bytes": 32000000000
+      },
+      "note": "The size is read when the card is mounted. 32 GB is the default."
+    },
+    "power": {
+      "rev": 1,
+      "features": [
+        "battery_sensing",
+        "charge_state"
+      ]
+    },
+    "radio": {
+      "rev": 1,
+      "features": [
+        "ble"
+      ],
+      "unconfirmed_features": [
+        "ble_2m"
+      ]
+    },
+    "security": {
+      "rev": 1,
+      "features": [
+        "seal",
+        "signed_cmd"
+      ],
+      "values": {
+        "key_store": "huk"
+      }
+    }
+  },
+  "unconfirmed": {},
+  "absent": [
+    "wheel",
+    "touch",
+    "display",
+    "camera",
+    "runtime",
+    "npu",
+    "cards"
+  ],
+  "notes": [
+    "No firmware image has the Wearable App runtime yet. The cluster is added with the runtime (WP-PF8).",
+    "The key store is huk in Secure mode. In Standard mode the storage key comes from the chip id, which is weaker (docs/sec10-protocol.md in the firmware)."
+  ]
+}

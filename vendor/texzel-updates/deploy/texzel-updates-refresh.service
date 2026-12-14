@@ -1,0 +1,16 @@
+[Unit]
+Description=Re-sign the Texzel update snapshot and timestamp
+
+[Service]
+Type=oneshot
+# The settings file names the output folder. Put it at ~/.config/texzel-updates/config.toml.
+Environment=TEXZEL_UPDATES_CONFIG=%E/texzel-updates/config.toml
+# The online key is an age encrypted file. Its passphrase comes from a systemd credential,
+# so it is never in the environment or on the command line.
+LoadCredential=online-passphrase:%E/texzel-updates/online.passphrase
+Environment=TEXZEL_UPDATES_PASSPHRASE_FILE=%d/online-passphrase
+ExecStart=%h/.local/bin/texzel-release refresh --key %E/texzel-updates/online.key.age
+# Publish the new files after a good refresh. Uncomment and point it at your own script.
+# ExecStartPost=%h/.local/bin/texzel-updates-publish
+NoNewPrivileges=true
+PrivateTmp=true

@@ -1,0 +1,127 @@
+{
+  "$defs": {
+    "CaptureTrackState": {
+      "additionalProperties": false,
+      "properties": {
+        "fell_back_to": {
+          "default": "",
+          "description": "The input id the source used instead, when it could not use the one asked for",
+          "maxLength": 64,
+          "title": "Fell Back To",
+          "type": "string"
+        },
+        "level_db": {
+          "anyOf": [
+            {
+              "maximum": 0,
+              "minimum": -120,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Level Db"
+        },
+        "note": {
+          "default": "",
+          "description": "Plain words for the owner: 'Android does not let apps record call audio. Using the microphone.'",
+          "maxLength": 200,
+          "title": "Note",
+          "type": "string"
+        },
+        "pieces": {
+          "default": 0,
+          "description": "Upload pieces sent so far",
+          "minimum": 0,
+          "title": "Pieces",
+          "type": "integer"
+        },
+        "state": {
+          "enum": [
+            "capturing",
+            "stopped",
+            "refused",
+            "failed",
+            "unavailable"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "track_id": {
+          "maxLength": 48,
+          "minLength": 1,
+          "title": "Track Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "track_id",
+        "state"
+      ],
+      "title": "CaptureTrackState",
+      "type": "object"
+    }
+  },
+  "$id": "https://texzel.local/protocol/v1/capture_state.json",
+  "additionalProperties": false,
+  "properties": {
+    "at_ms": {
+      "minimum": 0,
+      "title": "At Ms",
+      "type": "integer"
+    },
+    "meeting_id": {
+      "maxLength": 32,
+      "minLength": 1,
+      "title": "Meeting Id",
+      "type": "string"
+    },
+    "note": {
+      "default": "",
+      "maxLength": 300,
+      "title": "Note",
+      "type": "string"
+    },
+    "protocol": {
+      "const": 1,
+      "default": 1,
+      "title": "Protocol",
+      "type": "integer"
+    },
+    "source_id": {
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Source Id",
+      "type": "string"
+    },
+    "state": {
+      "enum": [
+        "capturing",
+        "stopped",
+        "refused",
+        "failed"
+      ],
+      "title": "State",
+      "type": "string"
+    },
+    "tracks": {
+      "items": {
+        "$ref": "#/$defs/CaptureTrackState"
+      },
+      "maxItems": 16,
+      "title": "Tracks",
+      "type": "array"
+    }
+  },
+  "required": [
+    "meeting_id",
+    "source_id",
+    "state",
+    "at_ms",
+    "tracks"
+  ],
+  "title": "CaptureState",
+  "type": "object"
+}

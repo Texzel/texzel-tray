@@ -1,0 +1,100 @@
+{
+  "$defs": {
+    "CaptureInput": {
+      "additionalProperties": false,
+      "properties": {
+        "channels": {
+          "description": "Channels the input has. A track is always one channel (the server mixes stereo down)",
+          "maximum": 2,
+          "minimum": 1,
+          "title": "Channels",
+          "type": "integer"
+        },
+        "id": {
+          "description": "Stable on that source: 'mic:default', 'mic:usb-1', 'system', 'tab'",
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "mic",
+            "system",
+            "tab"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "label": {
+          "description": "What the owner reads in the picker: 'Built-in microphone', 'Computer sound'",
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "note": {
+          "default": "",
+          "description": "Plain words that the picker shows under the input, for example why it is off",
+          "maxLength": 200,
+          "title": "Note",
+          "type": "string"
+        },
+        "present": {
+          "description": "False for an input that was there and is gone (unplugged)",
+          "title": "Present",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "label",
+        "channels",
+        "present"
+      ],
+      "title": "CaptureInput",
+      "type": "object"
+    }
+  },
+  "$id": "https://texzel.local/protocol/v1/capture_inputs.json",
+  "additionalProperties": false,
+  "properties": {
+    "inputs": {
+      "items": {
+        "$ref": "#/$defs/CaptureInput"
+      },
+      "maxItems": 32,
+      "title": "Inputs",
+      "type": "array"
+    },
+    "protocol": {
+      "const": 1,
+      "default": 1,
+      "title": "Protocol",
+      "type": "integer"
+    },
+    "relay_id": {
+      "maxLength": 32,
+      "minLength": 1,
+      "title": "Relay Id",
+      "type": "string"
+    },
+    "source": {
+      "enum": [
+        "tray",
+        "phone",
+        "browser"
+      ],
+      "title": "Source",
+      "type": "string"
+    }
+  },
+  "required": [
+    "relay_id",
+    "source",
+    "inputs"
+  ],
+  "title": "CaptureInputs",
+  "type": "object"
+}

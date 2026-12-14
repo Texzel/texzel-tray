@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Texzel tray pairing link
+Comment=Opens a texzel://pair link from the server's Add a computer dialog
+Exec=texzel-tray pair %u
+Icon=texzel-tray
+Terminal=true
+NoDisplay=true
+MimeType=x-scheme-handler/texzel;

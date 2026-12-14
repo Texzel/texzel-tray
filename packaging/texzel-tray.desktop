@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Texzel tray
+Comment=Carries recordings from your wearables to your Texzel server and imports audio from watched folders
+Exec=texzel-tray run
+Icon=texzel-tray
+Terminal=false
+Categories=AudioVideo;Utility;
+StartupNotify=false
+X-GNOME-Autostart-enabled=true

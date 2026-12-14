@@ -1,0 +1,100 @@
+{
+  "$schema": "../profile.schema.json",
+  "schema": 1,
+  "id": "seeed/respeaker-clip",
+  "revision": 1,
+  "name": "reSpeaker Clip",
+  "capability_model": "reSpeaker Clip",
+  "boards": [
+    "respeaker_clip"
+  ],
+  "clusters": {
+    "audio.in": {
+      "rev": 1,
+      "values": {
+        "mic": "pdm"
+      }
+    },
+    "buttons": {
+      "rev": 1,
+      "features": [
+        "single",
+        "double",
+        "triple",
+        "hold"
+      ],
+      "values": {
+        "count": 1
+      }
+    },
+    "haptic": {
+      "rev": 1,
+      "features": [
+        "patterns",
+        "real"
+      ],
+      "values": {
+        "simulated": false
+      },
+      "note": "The motor is on the PMIC. The wiring is not checked on a unit yet."
+    },
+    "storage": {
+      "rev": 1,
+      "values": {
+        "type": "sd_card",
+        "bytes": 2000000000
+      },
+      "note": "The size is read from the card."
+    },
+    "power": {
+      "rev": 1,
+      "features": [
+        "battery_sensing",
+        "charge_state"
+      ]
+    },
+    "radio": {
+      "rev": 1,
+      "features": [
+        "ble",
+        "wifi"
+      ],
+      "unconfirmed_features": [
+        "ble_2m"
+      ]
+    },
+    "security": {
+      "rev": 1,
+      "features": [
+        "seal",
+        "signed_cmd"
+      ],
+      "values": {
+        "key_store": "kmu"
+      }
+    }
+  },
+  "unconfirmed": {
+    "audio.out": {
+      "note": "The firmware lists no speaker output for the Clip. The hardware was not checked."
+    },
+    "display": {
+      "note": "The owner says the Clip has a small OLED. Seeed's board files do not describe it, so its size and its driver are not confirmed."
+    },
+    "motion": {
+      "note": "Seeed's board file has no motion sensor node, so the firmware reports none. The hardware was not checked."
+    }
+  },
+  "absent": [
+    "wheel",
+    "touch",
+    "camera",
+    "led",
+    "runtime",
+    "npu",
+    "cards"
+  ],
+  "notes": [
+    "No firmware image has the Wearable App runtime yet. The cluster is added with the runtime (WP-PF8)."
+  ]
+}

@@ -1,0 +1,505 @@
+{
+  "$defs": {
+    "BootReason": {
+      "additionalProperties": false,
+      "description": "Why the chip started this time (WP-WD1). `count` and `stuck` come only with `watchdog`: the watchdog resets in a row, and the loops that were stuck.",
+      "properties": {
+        "cause": {
+          "enum": [
+            "power",
+            "pin",
+            "software",
+            "watchdog",
+            "brownout",
+            "other"
+          ],
+          "title": "Cause",
+          "type": "string"
+        },
+        "count": {
+          "anyOf": [
+            {
+              "maximum": 255,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Count"
+        },
+        "stuck": {
+          "anyOf": [
+            {
+              "items": {
+                "enum": [
+                  "app",
+                  "audio",
+                  "other"
+                ],
+                "type": "string"
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Stuck"
+        }
+      },
+      "required": [
+        "cause"
+      ],
+      "title": "BootReason",
+      "type": "object"
+    },
+    "MicCap": {
+      "additionalProperties": false,
+      "properties": {
+        "hw_wake": {
+          "title": "Hw Wake",
+          "type": "boolean"
+        },
+        "kind": {
+          "enum": [
+            "pdm",
+            "t5838",
+            "i2s"
+          ],
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "hw_wake"
+      ],
+      "title": "MicCap",
+      "type": "object"
+    },
+    "PttCap": {
+      "additionalProperties": false,
+      "properties": {
+        "gestures": {
+          "items": {
+            "enum": [
+              "tap_tap",
+              "hold"
+            ],
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Gestures",
+          "type": "array"
+        },
+        "haptic": {
+          "title": "Haptic",
+          "type": "boolean"
+        },
+        "max_s": {
+          "maximum": 120,
+          "minimum": 10,
+          "title": "Max S",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "gestures",
+        "max_s",
+        "haptic"
+      ],
+      "title": "PttCap",
+      "type": "object"
+    },
+    "StorageCap": {
+      "additionalProperties": false,
+      "properties": {
+        "bytes": {
+          "exclusiveMinimum": 0,
+          "title": "Bytes",
+          "type": "integer"
+        },
+        "card_detect": {
+          "title": "Card Detect",
+          "type": "boolean"
+        },
+        "hours": {
+          "description": "Hours of recording it holds at about 15 MB an hour; the Devices page shows 'about 33 hours'",
+          "minimum": 0,
+          "title": "Hours",
+          "type": "integer"
+        },
+        "kind": {
+          "enum": [
+            "sd_card",
+            "sd_nand",
+            "flash"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "removable": {
+          "title": "Removable",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "kind",
+        "bytes",
+        "removable",
+        "card_detect",
+        "hours"
+      ],
+      "title": "StorageCap",
+      "type": "object"
+    },
+    "UpdateRecord": {
+      "additionalProperties": false,
+      "description": "How the last firmware update ended (WP-U3). `trial`: this image has not confirmed itself yet. `kept`: it did. `rolled_back`: the image of `version` failed and the\nbootloader brought the old one back; `why` says why (ble, storage, mic, confirm, unconfirmed or hang). A build with no trial boot does not report it.",
+      "properties": {
+        "state": {
+          "enum": [
+            "trial",
+            "kept",
+            "rolled_back"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "version": {
+          "anyOf": [
+            {
+              "maxLength": 24,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Version"
+        },
+        "why": {
+          "anyOf": [
+            {
+              "maxLength": 12,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Why"
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "title": "UpdateRecord",
+      "type": "object"
+    }
+  },
+  "$id": "https://texzel.local/protocol/v1/capability.json",
+  "additionalProperties": false,
+  "properties": {
+    "battery_sensing": {
+      "title": "Battery Sensing",
+      "type": "boolean"
+    },
+    "board": {
+      "description": "The firmware's board directory",
+      "maxLength": 32,
+      "minLength": 1,
+      "title": "Board",
+      "type": "string"
+    },
+    "boot_reason": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BootReason"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "bootloader": {
+      "anyOf": [
+        {
+          "enum": [
+            "stock",
+            "own"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "deprecated": true,
+      "description": "Ignored. A bootloader is never replaced. Records of older firmware carry it, and they are still read",
+      "title": "Bootloader"
+    },
+    "buttons": {
+      "maximum": 4,
+      "minimum": 0,
+      "title": "Buttons",
+      "type": "integer"
+    },
+    "clusters": {
+      "anyOf": [
+        {
+          "maxProperties": 17,
+          "patternProperties": {
+            "^[a-z][a-z0-9_.]*$": {
+              "patternProperties": {
+                "^[a-z][a-z0-9_]*$": {
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "propertyNames": {
+                "maxLength": 24
+              },
+              "type": "object"
+            }
+          },
+          "propertyNames": {
+            "maxLength": 24
+          },
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Live values that the profile file cannot know, by cluster: `off` (a cluster that this build turns off), `free_app_bytes`, `host_api`",
+      "title": "Clusters"
+    },
+    "device_id": {
+      "maxLength": 32,
+      "minLength": 1,
+      "title": "Device Id",
+      "type": "string"
+    },
+    "fw_floor": {
+      "anyOf": [
+        {
+          "maxLength": 24,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The version floor: the recorder refuses an image below it (WP-SEC14). The relay checks the same floor before it sends an image",
+      "title": "Fw Floor"
+    },
+    "fw_version": {
+      "maxLength": 24,
+      "minLength": 1,
+      "title": "Fw Version",
+      "type": "string"
+    },
+    "image_sha256": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "SHA-256 of the running application image. The server compares it with the image it holds for fw_version and raises an alert on a difference",
+      "title": "Image Sha256"
+    },
+    "mic": {
+      "$ref": "#/$defs/MicCap"
+    },
+    "model": {
+      "description": "What the owner sees: 'Omi DK2', 'Omi CV1', 'reSpeaker Clip', 'XIAO ESP32S3 Sense'",
+      "maxLength": 32,
+      "minLength": 1,
+      "title": "Model",
+      "type": "string"
+    },
+    "motion": {
+      "title": "Motion",
+      "type": "boolean"
+    },
+    "outputs": {
+      "anyOf": [
+        {
+          "items": {
+            "enum": [
+              "haptic",
+              "tone",
+              "led"
+            ],
+            "type": "string"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "What the board can do to tell the owner something. Written only with `presses`; it may be empty",
+      "title": "Outputs"
+    },
+    "presses": {
+      "anyOf": [
+        {
+          "items": {
+            "enum": [
+              "single",
+              "double",
+              "triple",
+              "hold"
+            ],
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The press patterns the firmware reads. A recorder that reports none reads only the old gesture",
+      "title": "Presses"
+    },
+    "priority_classes": {
+      "const": 3,
+      "default": 3,
+      "title": "Priority Classes",
+      "type": "integer"
+    },
+    "profile": {
+      "anyOf": [
+        {
+          "maxLength": 48,
+          "pattern": "^[a-z0-9][a-z0-9-]*/[a-z0-9][a-z0-9-]*$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The device profile id, for example 'omi/dk2' (WP-PF1). The firmware embeds it. A build that has none leaves it out",
+      "title": "Profile"
+    },
+    "profile_hash": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The SHA-256 of the profile file that the build embeds, 64 lowercase hex digits. The server compares it with its own copy",
+      "title": "Profile Hash"
+    },
+    "protection": {
+      "anyOf": [
+        {
+          "enum": [
+            "standard",
+            "secure"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "deprecated": true,
+      "description": "Ignored. There is one firmware mode now. Records of older firmware carry it, and they are still read",
+      "title": "Protection"
+    },
+    "protocol": {
+      "const": 1,
+      "default": 1,
+      "title": "Protocol",
+      "type": "integer"
+    },
+    "ptt": {
+      "$ref": "#/$defs/PttCap"
+    },
+    "ram_tier": {
+      "description": "Sets the pre-roll and stall buffer sizes",
+      "enum": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "title": "Ram Tier",
+      "type": "string"
+    },
+    "storage": {
+      "$ref": "#/$defs/StorageCap"
+    },
+    "update": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/UpdateRecord"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "wifi": {
+      "title": "Wifi",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "device_id",
+    "model",
+    "board",
+    "fw_version",
+    "storage",
+    "mic",
+    "wifi",
+    "motion",
+    "ram_tier",
+    "battery_sensing",
+    "buttons",
+    "ptt"
+  ],
+  "title": "CapabilityRecord",
+  "type": "object"
+}

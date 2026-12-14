@@ -1,0 +1,1520 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://texzel.com/schemas/device-profile/1.json",
+  "title": "Texzel device profile",
+  "description": "What one device model is. Written by the person who adds the board support, next to the firmware code, and hashed (SHA-256 of the file) into the firmware. Every cluster of plan-platform 3.2 is in exactly one of clusters (present), unconfirmed (the hardware was not checked) or absent (confirmed not there). Nobody guesses: a fact that is not known goes in unconfirmed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "revision",
+    "name",
+    "capability_model",
+    "boards",
+    "clusters",
+    "unconfirmed",
+    "absent"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schema": {
+      "description": "The version of this profile format. Always 1.",
+      "const": 1
+    },
+    "id": {
+      "description": "vendor/model. The firmware embeds it and sends it in the capability record as `profile`.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*/[a-z0-9][a-z0-9-]*$",
+      "maxLength": 48
+    },
+    "revision": {
+      "description": "Goes up by one with each change of the file.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "name": {
+      "description": "What the owner sees.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "capability_model": {
+      "description": "The `model` text of the capability record that older firmware sends. The server uses it for a device that sends no profile id.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32
+    },
+    "boards": {
+      "description": "The firmware board directories that this model runs.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "maxLength": 32
+      }
+    },
+    "clusters": {
+      "description": "The clusters that this device has.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "audio.in": {
+          "$ref": "#/$defs/audio.in"
+        },
+        "audio.out": {
+          "$ref": "#/$defs/audio.out"
+        },
+        "buttons": {
+          "$ref": "#/$defs/buttons"
+        },
+        "wheel": {
+          "$ref": "#/$defs/wheel"
+        },
+        "touch": {
+          "$ref": "#/$defs/touch"
+        },
+        "display": {
+          "$ref": "#/$defs/display"
+        },
+        "camera": {
+          "$ref": "#/$defs/camera"
+        },
+        "haptic": {
+          "$ref": "#/$defs/haptic"
+        },
+        "led": {
+          "$ref": "#/$defs/led"
+        },
+        "motion": {
+          "$ref": "#/$defs/motion"
+        },
+        "storage": {
+          "$ref": "#/$defs/storage"
+        },
+        "power": {
+          "$ref": "#/$defs/power"
+        },
+        "radio": {
+          "$ref": "#/$defs/radio"
+        },
+        "security": {
+          "$ref": "#/$defs/security"
+        },
+        "runtime": {
+          "$ref": "#/$defs/runtime"
+        },
+        "npu": {
+          "$ref": "#/$defs/npu"
+        },
+        "cards": {
+          "$ref": "#/$defs/cards"
+        }
+      }
+    },
+    "unconfirmed": {
+      "description": "The clusters that the device may have and nobody has checked. A cluster here never satisfies a requirement.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "audio.in": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "note"
+          ],
+          "properties": {
+            "note": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        },
+        "audio.out": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "note"
+          ],
+          "properties": {
+            "note": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        },
+        "buttons": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "note"
+          ],
+          "properties": {
+            "note": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        },
+        "wheel": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "note"
+          ],
+          "properties": {
+            "note": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        },
+        "touch": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "note"
+          ],
+          "properties": {
+            "note": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        },
+        "display": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "note"
+          ],
+          "properties": {
+            "note": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        },
+        "camera": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "note"
+          ],
+          "properties": {
+            "note": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        },
+        "haptic": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "note"
+          ],
+          "properties": {
+            "note": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        },
+        "led": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "note"
+          ],
+          "properties": {
+            "note": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        },
+        "motion": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "note"
+          ],
+          "properties": {
+            "note": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        },
+        "storage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "note"
+          ],
+          "properties": {
+            "note": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        },
+        "power": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "note"
+          ],
+          "properties": {
+            "note": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        },
+        "radio": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "note"
+          ],
+          "properties": {
+            "note": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        },
+        "security": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "note"
+          ],
+          "properties": {
+            "note": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        },
+        "runtime": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "note"
+          ],
+          "properties": {
+            "note": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        },
+        "npu": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "note"
+          ],
+          "properties": {
+            "note": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        },
+        "cards": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "note"
+          ],
+          "properties": {
+            "note": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        }
+      }
+    },
+    "absent": {
+      "description": "The clusters that the device does not have.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "audio.in",
+          "audio.out",
+          "buttons",
+          "wheel",
+          "touch",
+          "display",
+          "camera",
+          "haptic",
+          "led",
+          "motion",
+          "storage",
+          "power",
+          "radio",
+          "security",
+          "runtime",
+          "npu",
+          "cards"
+        ]
+      }
+    },
+    "notes": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "string",
+        "maxLength": 240
+      }
+    }
+  },
+  "$defs": {
+    "audio.in": {
+      "description": "The audio.in cluster, revision 1.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rev"
+      ],
+      "properties": {
+        "rev": {
+          "description": "The revision of the cluster that this profile follows.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1
+        },
+        "features": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "hw_wake"
+            ]
+          },
+          "description": "The feature bits that this device has and has confirmed."
+        },
+        "unconfirmed_features": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "hw_wake"
+            ]
+          },
+          "description": "Feature bits that the hardware may have and nobody has checked. An extension that needs one does not get this device."
+        },
+        "values": {
+          "description": "Facts with a value: a number, a text, a yes or no, or a list of texts.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "mic": {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "note": {
+          "description": "A plain sentence for the Device page.",
+          "type": "string",
+          "maxLength": 200
+        }
+      }
+    },
+    "audio.out": {
+      "description": "The audio.out cluster, revision 1.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rev"
+      ],
+      "properties": {
+        "rev": {
+          "description": "The revision of the cluster that this profile follows.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1
+        },
+        "features": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "tone",
+              "speaker",
+              "i2s"
+            ]
+          },
+          "description": "The feature bits that this device has and has confirmed."
+        },
+        "unconfirmed_features": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "tone",
+              "speaker",
+              "i2s"
+            ]
+          },
+          "description": "Feature bits that the hardware may have and nobody has checked. An extension that needs one does not get this device."
+        },
+        "values": {
+          "description": "Facts with a value: a number, a text, a yes or no, or a list of texts.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        },
+        "note": {
+          "description": "A plain sentence for the Device page.",
+          "type": "string",
+          "maxLength": 200
+        }
+      }
+    },
+    "buttons": {
+      "description": "The buttons cluster, revision 1.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rev"
+      ],
+      "properties": {
+        "rev": {
+          "description": "The revision of the cluster that this profile follows.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1
+        },
+        "features": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "single",
+              "double",
+              "triple",
+              "hold"
+            ]
+          },
+          "description": "The feature bits that this device has and has confirmed."
+        },
+        "unconfirmed_features": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "single",
+              "double",
+              "triple",
+              "hold"
+            ]
+          },
+          "description": "Feature bits that the hardware may have and nobody has checked. An extension that needs one does not get this device."
+        },
+        "values": {
+          "description": "Facts with a value: a number, a text, a yes or no, or a list of texts.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "count": {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "note": {
+          "description": "A plain sentence for the Device page.",
+          "type": "string",
+          "maxLength": 200
+        }
+      }
+    },
+    "wheel": {
+      "description": "The wheel cluster, revision 1.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rev"
+      ],
+      "properties": {
+        "rev": {
+          "description": "The revision of the cluster that this profile follows.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1
+        },
+        "features": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "press"
+            ]
+          },
+          "description": "The feature bits that this device has and has confirmed."
+        },
+        "unconfirmed_features": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "press"
+            ]
+          },
+          "description": "Feature bits that the hardware may have and nobody has checked. An extension that needs one does not get this device."
+        },
+        "values": {
+          "description": "Facts with a value: a number, a text, a yes or no, or a list of texts.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "detents": {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "note": {
+          "description": "A plain sentence for the Device page.",
+          "type": "string",
+          "maxLength": 200
+        }
+      }
+    },
+    "touch": {
+      "description": "The touch cluster, revision 1.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rev"
+      ],
+      "properties": {
+        "rev": {
+          "description": "The revision of the cluster that this profile follows.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1
+        },
+        "features": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "single",
+              "gesture"
+            ]
+          },
+          "description": "The feature bits that this device has and has confirmed."
+        },
+        "unconfirmed_features": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "single",
+              "gesture"
+            ]
+          },
+          "description": "Feature bits that the hardware may have and nobody has checked. An extension that needs one does not get this device."
+        },
+        "values": {
+          "description": "Facts with a value: a number, a text, a yes or no, or a list of texts.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        },
+        "note": {
+          "description": "A plain sentence for the Device page.",
+          "type": "string",
+          "maxLength": 200
+        }
+      }
+    },
+    "display": {
+      "description": "The display cluster, revision 1.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rev"
+      ],
+      "properties": {
+        "rev": {
+          "description": "The revision of the cluster that this profile follows.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1
+        },
+        "features": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "round",
+              "rect"
+            ]
+          },
+          "description": "The feature bits that this device has and has confirmed."
+        },
+        "unconfirmed_features": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "round",
+              "rect"
+            ]
+          },
+          "description": "Feature bits that the hardware may have and nobody has checked. An extension that needs one does not get this device."
+        },
+        "values": {
+          "description": "Facts with a value: a number, a text, a yes or no, or a list of texts.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "w": {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              }
+            },
+            "h": {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              }
+            },
+            "depth": {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              }
+            },
+            "dpi": {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              }
+            },
+            "safe_inset": {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "note": {
+          "description": "A plain sentence for the Device page.",
+          "type": "string",
+          "maxLength": 200
+        }
+      }
+    },
+    "camera": {
+      "description": "The camera cluster, revision 1.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rev"
+      ],
+      "properties": {
+        "rev": {
+          "description": "The revision of the cluster that this profile follows.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1
+        },
+        "features": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "still",
+              "stream",
+              "indicator"
+            ]
+          },
+          "description": "The feature bits that this device has and has confirmed."
+        },
+        "unconfirmed_features": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "still",
+              "stream",
+              "indicator"
+            ]
+          },
+          "description": "Feature bits that the hardware may have and nobody has checked. An extension that needs one does not get this device."
+        },
+        "values": {
+          "description": "Facts with a value: a number, a text, a yes or no, or a list of texts.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "max_w": {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              }
+            },
+            "max_h": {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "note": {
+          "description": "A plain sentence for the Device page.",
+          "type": "string",
+          "maxLength": 200
+        }
+      }
+    },
+    "haptic": {
+      "description": "The haptic cluster, revision 1.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rev"
+      ],
+      "properties": {
+        "rev": {
+          "description": "The revision of the cluster that this profile follows.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1
+        },
+        "features": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "patterns",
+              "real"
+            ]
+          },
+          "description": "The feature bits that this device has and has confirmed."
+        },
+        "unconfirmed_features": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "patterns",
+              "real"
+            ]
+          },
+          "description": "Feature bits that the hardware may have and nobody has checked. An extension that needs one does not get this device."
+        },
+        "values": {
+          "description": "Facts with a value: a number, a text, a yes or no, or a list of texts.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "simulated": {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              }
+            },
+            "via": {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "note": {
+          "description": "A plain sentence for the Device page.",
+          "type": "string",
+          "maxLength": 200
+        }
+      }
+    },
+    "led": {
+      "description": "The led cluster, revision 1.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rev"
+      ],
+      "properties": {
+        "rev": {
+          "description": "The revision of the cluster that this profile follows.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1
+        },
+        "features": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "not": {}
+          },
+          "description": "The feature bits that this device has and has confirmed."
+        },
+        "unconfirmed_features": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "not": {}
+          },
+          "description": "Feature bits that the hardware may have and nobody has checked. An extension that needs one does not get this device."
+        },
+        "values": {
+          "description": "Facts with a value: a number, a text, a yes or no, or a list of texts.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "colours": {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "note": {
+          "description": "A plain sentence for the Device page.",
+          "type": "string",
+          "maxLength": 200
+        }
+      }
+    },
+    "motion": {
+      "description": "The motion cluster, revision 1.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rev"
+      ],
+      "properties": {
+        "rev": {
+          "description": "The revision of the cluster that this profile follows.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1
+        },
+        "features": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "wake"
+            ]
+          },
+          "description": "The feature bits that this device has and has confirmed."
+        },
+        "unconfirmed_features": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "wake"
+            ]
+          },
+          "description": "Feature bits that the hardware may have and nobody has checked. An extension that needs one does not get this device."
+        },
+        "values": {
+          "description": "Facts with a value: a number, a text, a yes or no, or a list of texts.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "imu": {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "note": {
+          "description": "A plain sentence for the Device page.",
+          "type": "string",
+          "maxLength": 200
+        }
+      }
+    },
+    "storage": {
+      "description": "The storage cluster, revision 1.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rev"
+      ],
+      "properties": {
+        "rev": {
+          "description": "The revision of the cluster that this profile follows.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1
+        },
+        "features": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "removable",
+              "card_detect"
+            ]
+          },
+          "description": "The feature bits that this device has and has confirmed."
+        },
+        "unconfirmed_features": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "removable",
+              "card_detect"
+            ]
+          },
+          "description": "Feature bits that the hardware may have and nobody has checked. An extension that needs one does not get this device."
+        },
+        "values": {
+          "description": "Facts with a value: a number, a text, a yes or no, or a list of texts.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              }
+            },
+            "bytes": {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "note": {
+          "description": "A plain sentence for the Device page.",
+          "type": "string",
+          "maxLength": 200
+        }
+      }
+    },
+    "power": {
+      "description": "The power cluster, revision 1.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rev"
+      ],
+      "properties": {
+        "rev": {
+          "description": "The revision of the cluster that this profile follows.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1
+        },
+        "features": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "battery_sensing",
+              "charge_state"
+            ]
+          },
+          "description": "The feature bits that this device has and has confirmed."
+        },
+        "unconfirmed_features": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "battery_sensing",
+              "charge_state"
+            ]
+          },
+          "description": "Feature bits that the hardware may have and nobody has checked. An extension that needs one does not get this device."
+        },
+        "values": {
+          "description": "Facts with a value: a number, a text, a yes or no, or a list of texts.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        },
+        "note": {
+          "description": "A plain sentence for the Device page.",
+          "type": "string",
+          "maxLength": 200
+        }
+      }
+    },
+    "radio": {
+      "description": "The radio cluster, revision 1.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rev"
+      ],
+      "properties": {
+        "rev": {
+          "description": "The revision of the cluster that this profile follows.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1
+        },
+        "features": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "ble",
+              "ble_2m",
+              "wifi"
+            ]
+          },
+          "description": "The feature bits that this device has and has confirmed."
+        },
+        "unconfirmed_features": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "ble",
+              "ble_2m",
+              "wifi"
+            ]
+          },
+          "description": "Feature bits that the hardware may have and nobody has checked. An extension that needs one does not get this device."
+        },
+        "values": {
+          "description": "Facts with a value: a number, a text, a yes or no, or a list of texts.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        },
+        "note": {
+          "description": "A plain sentence for the Device page.",
+          "type": "string",
+          "maxLength": 200
+        }
+      }
+    },
+    "security": {
+      "description": "The security cluster, revision 1.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rev"
+      ],
+      "properties": {
+        "rev": {
+          "description": "The revision of the cluster that this profile follows.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1
+        },
+        "features": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "seal",
+              "signed_cmd"
+            ]
+          },
+          "description": "The feature bits that this device has and has confirmed."
+        },
+        "unconfirmed_features": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "seal",
+              "signed_cmd"
+            ]
+          },
+          "description": "Feature bits that the hardware may have and nobody has checked. An extension that needs one does not get this device."
+        },
+        "values": {
+          "description": "Facts with a value: a number, a text, a yes or no, or a list of texts.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "key_store": {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "note": {
+          "description": "A plain sentence for the Device page.",
+          "type": "string",
+          "maxLength": 200
+        }
+      }
+    },
+    "runtime": {
+      "description": "The runtime cluster, revision 1.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rev"
+      ],
+      "properties": {
+        "rev": {
+          "description": "The revision of the cluster that this profile follows.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1
+        },
+        "features": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "declarative",
+              "script",
+              "rtc"
+            ]
+          },
+          "description": "The feature bits that this device has and has confirmed."
+        },
+        "unconfirmed_features": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "declarative",
+              "script",
+              "rtc"
+            ]
+          },
+          "description": "Feature bits that the hardware may have and nobody has checked. An extension that needs one does not get this device."
+        },
+        "values": {
+          "description": "Facts with a value: a number, a text, a yes or no, or a list of texts.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "declarative_rev": {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              }
+            },
+            "script_engine": {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              }
+            },
+            "script_rev": {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              }
+            },
+            "script_ram": {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              }
+            },
+            "host_api": {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              }
+            },
+            "free_app_bytes": {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              }
+            },
+            "free_data_bytes": {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "note": {
+          "description": "A plain sentence for the Device page.",
+          "type": "string",
+          "maxLength": 200
+        }
+      }
+    },
+    "npu": {
+      "description": "The npu cluster, revision 1.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rev"
+      ],
+      "properties": {
+        "rev": {
+          "description": "The revision of the cluster that this profile follows.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1
+        },
+        "features": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "not": {}
+          },
+          "description": "The feature bits that this device has and has confirmed."
+        },
+        "unconfirmed_features": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "not": {}
+          },
+          "description": "Feature bits that the hardware may have and nobody has checked. An extension that needs one does not get this device."
+        },
+        "values": {
+          "description": "Facts with a value: a number, a text, a yes or no, or a list of texts.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "models": {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "note": {
+          "description": "A plain sentence for the Device page.",
+          "type": "string",
+          "maxLength": 200
+        }
+      }
+    },
+    "cards": {
+      "description": "The cards cluster, revision 1.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rev"
+      ],
+      "properties": {
+        "rev": {
+          "description": "The revision of the cluster that this profile follows.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1
+        },
+        "features": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "not": {}
+          },
+          "description": "The feature bits that this device has and has confirmed."
+        },
+        "unconfirmed_features": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "not": {}
+          },
+          "description": "Feature bits that the hardware may have and nobody has checked. An extension that needs one does not get this device."
+        },
+        "values": {
+          "description": "Facts with a value: a number, a text, a yes or no, or a list of texts.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "rev": {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "note": {
+          "description": "A plain sentence for the Device page.",
+          "type": "string",
+          "maxLength": 200
+        }
+      }
+    }
+  }
+}

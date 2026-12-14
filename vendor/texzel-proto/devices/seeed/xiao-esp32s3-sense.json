@@ -1,0 +1,75 @@
+{
+  "$schema": "../profile.schema.json",
+  "schema": 1,
+  "id": "seeed/xiao-esp32s3-sense",
+  "revision": 1,
+  "name": "XIAO ESP32S3 Sense",
+  "capability_model": "XIAO ESP32S3 Sense",
+  "boards": [
+    "xiao_esp32s3"
+  ],
+  "clusters": {
+    "audio.in": {
+      "rev": 1,
+      "values": {
+        "mic": "pdm"
+      }
+    },
+    "buttons": {
+      "rev": 1,
+      "features": [
+        "single",
+        "double",
+        "triple",
+        "hold"
+      ],
+      "values": {
+        "count": 1
+      }
+    },
+    "storage": {
+      "rev": 1,
+      "features": [
+        "removable"
+      ],
+      "values": {
+        "type": "sd_card",
+        "bytes": 32000000000
+      }
+    },
+    "radio": {
+      "rev": 1,
+      "features": [
+        "ble",
+        "wifi"
+      ],
+      "unconfirmed_features": [
+        "ble_2m"
+      ]
+    }
+  },
+  "unconfirmed": {
+    "camera": {
+      "note": "The Sense board has a camera connector. This build turns the camera off, because it shares a DMA channel with the microphone. It was not checked on a unit."
+    },
+    "power": {
+      "note": "The firmware reads no battery level. Charge state was not checked."
+    }
+  },
+  "absent": [
+    "audio.out",
+    "wheel",
+    "touch",
+    "display",
+    "haptic",
+    "led",
+    "motion",
+    "security",
+    "runtime",
+    "npu",
+    "cards"
+  ],
+  "notes": [
+    "No firmware image has the Wearable App runtime yet. The cluster is added with the runtime (WP-PF8)."
+  ]
+}

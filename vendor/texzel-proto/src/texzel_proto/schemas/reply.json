@@ -1,0 +1,1153 @@
+{
+  "$defs": {
+    "AdvPolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "fast_reset_s": {
+          "description": "Speech, a button press, the charger, a full segment above 80% and motion jump back to fast for this long",
+          "exclusiveMinimum": 0,
+          "title": "Fast Reset S",
+          "type": "integer"
+        },
+        "sleep": {
+          "$ref": "#/$defs/AdvSleep",
+          "description": "After the last step: advertise on_s, radio off off_s, repeating"
+        },
+        "steps": {
+          "description": "Fast, quick, normal and slow, by time since the last relay",
+          "items": {
+            "$ref": "#/$defs/AdvStep"
+          },
+          "minItems": 1,
+          "title": "Steps",
+          "type": "array"
+        }
+      },
+      "required": [
+        "steps",
+        "sleep",
+        "fast_reset_s"
+      ],
+      "title": "AdvPolicy",
+      "type": "object"
+    },
+    "AdvSleep": {
+      "additionalProperties": false,
+      "properties": {
+        "interval_ms": {
+          "maximum": 10240,
+          "minimum": 20,
+          "title": "Interval Ms",
+          "type": "integer"
+        },
+        "off_s": {
+          "exclusiveMinimum": 0,
+          "title": "Off S",
+          "type": "integer"
+        },
+        "on_s": {
+          "exclusiveMinimum": 0,
+          "title": "On S",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "on_s",
+        "interval_ms",
+        "off_s"
+      ],
+      "title": "AdvSleep",
+      "type": "object"
+    },
+    "AdvStep": {
+      "additionalProperties": false,
+      "properties": {
+        "interval_ms": {
+          "maximum": 10240,
+          "minimum": 20,
+          "title": "Interval Ms",
+          "type": "integer"
+        },
+        "until_s": {
+          "description": "This step lasts until this many seconds after the trigger",
+          "exclusiveMinimum": 0,
+          "title": "Until S",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "until_s",
+        "interval_ms"
+      ],
+      "title": "AdvStep",
+      "type": "object"
+    },
+    "ButtonAction": {
+      "additionalProperties": false,
+      "description": "What one press pattern does. `action` is an id the device never reads: it copies it into the segment. `off` means the pattern does nothing and carries no other key.\nAny other action needs all three: the cue that plays when it starts, whether the relay sends `listen` after a spoken reply, and the silence that ends the capture\n(0 means only a press ends it).",
+      "properties": {
+        "action": {
+          "pattern": "^[A-Za-z0-9_.:-]{1,15}$",
+          "title": "Action",
+          "type": "string"
+        },
+        "cue": {
+          "anyOf": [
+            {
+              "enum": [
+                "memo",
+                "ask",
+                "none"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cue"
+        },
+        "listen_after_reply": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Listen After Reply"
+        },
+        "silence_end_ms": {
+          "anyOf": [
+            {
+              "maximum": 30000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "0, or 1000 to 30000. The wire name is milliseconds because the default wait is 1.5 s; Settings shows seconds",
+          "title": "Silence End Ms"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "title": "ButtonAction",
+      "type": "object"
+    },
+    "ButtonsPolicy": {
+      "additionalProperties": false,
+      "description": "The Buttons map of the recording rules (WP-V2): one entry for each press pattern, and the wait after a release that counts presses. It is part of the policy and\nthe rules, so it has their version. A policy with no such block is valid: the recorder uses the default map.",
+      "properties": {
+        "double": {
+          "$ref": "#/$defs/ButtonAction"
+        },
+        "hold": {
+          "$ref": "#/$defs/ButtonAction"
+        },
+        "single": {
+          "$ref": "#/$defs/ButtonAction"
+        },
+        "tap_window_ms": {
+          "default": 400,
+          "description": "The wait after a release. Settings offers 250, 400 and 600",
+          "maximum": 1000,
+          "minimum": 150,
+          "title": "Tap Window Ms",
+          "type": "integer"
+        },
+        "triple": {
+          "$ref": "#/$defs/ButtonAction"
+        }
+      },
+      "required": [
+        "single",
+        "double",
+        "triple",
+        "hold"
+      ],
+      "title": "ButtonsPolicy",
+      "type": "object"
+    },
+    "CmdAckPriority": {
+      "additionalProperties": false,
+      "description": "A relay holds every pending memo: the priority advertising schedule ends.",
+      "properties": {
+        "cmd": {
+          "const": "ack_priority",
+          "default": "ack_priority",
+          "title": "Cmd",
+          "type": "string"
+        },
+        "recording_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Recording Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "recording_ids"
+      ],
+      "title": "CmdAckPriority",
+      "type": "object"
+    },
+    "CmdConfirm": {
+      "additionalProperties": false,
+      "description": "The server confirmed these segments (step 4 of the deletion chain). The device deletes the audio and marks them confirmed.",
+      "properties": {
+        "cmd": {
+          "const": "confirm",
+          "default": "confirm",
+          "title": "Cmd",
+          "type": "string"
+        },
+        "segments": {
+          "items": {
+            "$ref": "#/$defs/SegmentRef"
+          },
+          "minItems": 1,
+          "title": "Segments",
+          "type": "array"
+        }
+      },
+      "required": [
+        "segments"
+      ],
+      "title": "CmdConfirm",
+      "type": "object"
+    },
+    "CmdCue": {
+      "additionalProperties": false,
+      "description": "Play one of the cues a relay may ask for (WP-V2, docs/voice-ask-protocol.md section 7). The start cues are the recorder's own, so a relay cannot ask for them. A board\nwith no motor, speaker or LED answers and plays nothing. The recorder runs it only when the server key signed it.",
+      "properties": {
+        "cmd": {
+          "const": "cue",
+          "default": "cue",
+          "title": "Cmd",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "done",
+            "error",
+            "processing",
+            "conversation_over"
+          ],
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "CmdCue",
+      "type": "object"
+    },
+    "CmdFormat": {
+      "additionalProperties": false,
+      "description": "Only after the owner confirmed in the app: a blank or foreign card is formatted for this device.",
+      "properties": {
+        "cmd": {
+          "const": "format_card",
+          "default": "format_card",
+          "title": "Cmd",
+          "type": "string"
+        },
+        "confirmed": {
+          "const": true,
+          "default": true,
+          "title": "Confirmed",
+          "type": "boolean"
+        }
+      },
+      "title": "CmdFormat",
+      "type": "object"
+    },
+    "CmdHandover": {
+      "additionalProperties": false,
+      "properties": {
+        "cmd": {
+          "const": "handover",
+          "default": "handover",
+          "title": "Cmd",
+          "type": "string"
+        },
+        "relay_id": {
+          "title": "Relay Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "relay_id"
+      ],
+      "title": "CmdHandover",
+      "type": "object"
+    },
+    "CmdListen": {
+      "additionalProperties": false,
+      "description": "Open the microphone for the reply wait of a conversation, with no cue. The turn that follows is a segment that carries `thread_id` (and `turn`, and `action`).\nSigned by the server key. The answers are `started` or `refused` at once, then `timeout` or `stopped` when nobody speaks.",
+      "properties": {
+        "action": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_.:-]{1,15}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Not off; the recorder uses ask when it is left out. Copied into the segment",
+          "title": "Action"
+        },
+        "cmd": {
+          "const": "listen",
+          "default": "listen",
+          "title": "Cmd",
+          "type": "string"
+        },
+        "thread_id": {
+          "pattern": "^[A-Za-z0-9_.:-]{1,15}$",
+          "title": "Thread Id",
+          "type": "string"
+        },
+        "turn": {
+          "anyOf": [
+            {
+              "maximum": 65535,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Turn"
+        },
+        "wait_s": {
+          "description": "How long to wait for the owner to start speaking",
+          "maximum": 30,
+          "minimum": 1,
+          "title": "Wait S",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "thread_id",
+        "wait_s"
+      ],
+      "title": "CmdListen",
+      "type": "object"
+    },
+    "CmdMarkSent": {
+      "additionalProperties": false,
+      "description": "A relay acknowledged these segments: state `sent`, still kept on the device.",
+      "properties": {
+        "cmd": {
+          "const": "mark_sent",
+          "default": "mark_sent",
+          "title": "Cmd",
+          "type": "string"
+        },
+        "segments": {
+          "items": {
+            "$ref": "#/$defs/SegmentRef"
+          },
+          "minItems": 1,
+          "title": "Segments",
+          "type": "array"
+        }
+      },
+      "required": [
+        "segments"
+      ],
+      "title": "CmdMarkSent",
+      "type": "object"
+    },
+    "CmdOffer": {
+      "additionalProperties": false,
+      "description": "Ask what the device holds that it would hand over now (WP-29b). The answer is an `offer` note with the first page, and a relay asks\nagain with the next `start` until it has `total` entries. The list is in send order (memos oldest first, their context newest first,\nthen the backlog the upload policy allows for `reason`). Asking changes nothing on the device except that a first page (`start` 0)\ncounts as a pull for the burst timer. A recorder on older firmware does not know the command; the relay then uses the segment records it\nnotified after the connect.",
+      "properties": {
+        "cmd": {
+          "const": "offer",
+          "default": "offer",
+          "title": "Cmd",
+          "type": "string"
+        },
+        "reason": {
+          "description": "Why the relay asks: a connect, a burst, a live pull (a memo is pending) or the owner's Sync",
+          "enum": [
+            "connect",
+            "burst",
+            "live",
+            "manual"
+          ],
+          "title": "Reason",
+          "type": "string"
+        },
+        "start": {
+          "description": "Index of the first entry wanted; 0 for the first page",
+          "maximum": 255,
+          "minimum": 0,
+          "title": "Start",
+          "type": "integer"
+        },
+        "tag": {
+          "description": "Echoed in the answer, so the answer of an earlier ask is told apart",
+          "maximum": 65535,
+          "minimum": 0,
+          "title": "Tag",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "reason",
+        "start",
+        "tag"
+      ],
+      "title": "CmdOffer",
+      "type": "object"
+    },
+    "CmdPowerOff": {
+      "additionalProperties": false,
+      "description": "Only after the owner confirmed in the app: the recorder acknowledges (`NoteAck` with `cmd` power_off), then powers off. The acknowledgement is sent\nbefore the power goes, never after. A board with no power off (the reSpeaker Clip) refuses the command and sends no acknowledgement.",
+      "properties": {
+        "cmd": {
+          "const": "power_off",
+          "default": "power_off",
+          "title": "Cmd",
+          "type": "string"
+        },
+        "confirmed": {
+          "const": true,
+          "title": "Confirmed",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "confirmed"
+      ],
+      "title": "CmdPowerOff",
+      "type": "object"
+    },
+    "CmdReadSegment": {
+      "additionalProperties": false,
+      "description": "Read the stored bytes of a closed segment, a range at a time (WP-34c, `transfer.py` for the frames that answer it).\n\nThe device answers with a `segment_read` note and then chunk frames on the data characteristic. Reading changes nothing on the device:\nit keeps the audio until the server's confirmation. A relay that lost the link asks again from the first byte it does not hold.",
+      "properties": {
+        "chunk": {
+          "description": "Payload bytes per frame; the device lowers it to what one notification carries",
+          "maximum": 512,
+          "minimum": 16,
+          "title": "Chunk",
+          "type": "integer"
+        },
+        "cmd": {
+          "const": "read_segment",
+          "default": "read_segment",
+          "title": "Cmd",
+          "type": "string"
+        },
+        "length": {
+          "description": "Bytes wanted; the device clamps it to the end of the segment",
+          "maximum": 4194304,
+          "minimum": 1,
+          "title": "Length",
+          "type": "integer"
+        },
+        "offset": {
+          "description": "First byte of the range inside the segment",
+          "maximum": 4294967295,
+          "minimum": 0,
+          "title": "Offset",
+          "type": "integer"
+        },
+        "recording_id": {
+          "maxLength": 32,
+          "minLength": 1,
+          "title": "Recording Id",
+          "type": "string"
+        },
+        "seq": {
+          "maximum": 4294967295,
+          "minimum": 0,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "tag": {
+          "description": "Echoed in the answer and in every frame, so frames of an earlier request are told apart",
+          "maximum": 65535,
+          "minimum": 0,
+          "title": "Tag",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "recording_id",
+        "seq",
+        "offset",
+        "length",
+        "chunk",
+        "tag"
+      ],
+      "title": "CmdReadSegment",
+      "type": "object"
+    },
+    "CmdRelease": {
+      "additionalProperties": false,
+      "properties": {
+        "cmd": {
+          "const": "release",
+          "default": "release",
+          "title": "Cmd",
+          "type": "string"
+        }
+      },
+      "title": "CmdRelease",
+      "type": "object"
+    },
+    "CmdSetOrder": {
+      "additionalProperties": false,
+      "properties": {
+        "cmd": {
+          "const": "set_order",
+          "default": "set_order",
+          "title": "Cmd",
+          "type": "string"
+        },
+        "relays": {
+          "description": "Relay ids, best first; the device keeps at most 4",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 4,
+          "title": "Relays",
+          "type": "array"
+        },
+        "version": {
+          "minimum": 0,
+          "title": "Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "relays",
+        "version"
+      ],
+      "title": "CmdSetOrder",
+      "type": "object"
+    },
+    "CmdSetPolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "cmd": {
+          "const": "set_policy",
+          "default": "set_policy",
+          "title": "Cmd",
+          "type": "string"
+        },
+        "policy": {
+          "$ref": "#/$defs/Policy"
+        }
+      },
+      "required": [
+        "policy"
+      ],
+      "title": "CmdSetPolicy",
+      "type": "object"
+    },
+    "CmdSetTime": {
+      "additionalProperties": false,
+      "properties": {
+        "cmd": {
+          "const": "set_time",
+          "default": "set_time",
+          "title": "Cmd",
+          "type": "string"
+        },
+        "wall_ms": {
+          "description": "Epoch ms now; the device sets its clock and keeps its monotonic counter",
+          "minimum": 0,
+          "title": "Wall Ms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "wall_ms"
+      ],
+      "title": "CmdSetTime",
+      "type": "object"
+    },
+    "CmdSigned": {
+      "additionalProperties": false,
+      "description": "A command the server signed for an enrolled recorder (WP-SEC10, docs/sec10-server-api.md). It is a message from the server to the relay, not one the recorder\nparses: the relay writes `wire` to the command characteristic as it is, byte for byte. The recorder checks the signature over the exact text of the command inside,\nso the relay must not read it, change it or write it again. `name` and `exp` (epoch seconds) are for the relay's log and for a command it can no longer deliver.",
+      "properties": {
+        "cmd": {
+          "const": "signed",
+          "default": "signed",
+          "title": "Cmd",
+          "type": "string"
+        },
+        "ctr": {
+          "description": "The counter of this command; the recorder accepts only a counter above the last one",
+          "minimum": 1,
+          "title": "Ctr",
+          "type": "integer"
+        },
+        "exp": {
+          "description": "Epoch seconds. The recorder refuses the command after this moment",
+          "minimum": 1,
+          "title": "Exp",
+          "type": "integer"
+        },
+        "name": {
+          "description": "The command inside the envelope, for example capture",
+          "maxLength": 24,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "wire": {
+          "description": "The envelope text to write to the recorder",
+          "maxLength": 2048,
+          "minLength": 2,
+          "title": "Wire",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "ctr",
+        "exp",
+        "wire"
+      ],
+      "title": "CmdSigned",
+      "type": "object"
+    },
+    "DetectorPolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "hangover_s": {
+          "maximum": 60,
+          "minimum": 1,
+          "title": "Hangover S",
+          "type": "integer"
+        },
+        "mode": {
+          "enum": [
+            "always_on",
+            "push_to_talk",
+            "always_record"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "preroll_s": {
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Preroll S",
+          "type": "integer"
+        },
+        "threshold_db": {
+          "description": "How far above the background speech must rise to start recording",
+          "maximum": 30,
+          "minimum": 3,
+          "title": "Threshold Db",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "mode",
+        "threshold_db",
+        "hangover_s",
+        "preroll_s"
+      ],
+      "title": "DetectorPolicy",
+      "type": "object"
+    },
+    "DeviceCommand": {
+      "additionalProperties": false,
+      "properties": {
+        "command": {
+          "discriminator": {
+            "mapping": {
+              "ack_priority": "#/$defs/CmdAckPriority",
+              "confirm": "#/$defs/CmdConfirm",
+              "cue": "#/$defs/CmdCue",
+              "format_card": "#/$defs/CmdFormat",
+              "handover": "#/$defs/CmdHandover",
+              "listen": "#/$defs/CmdListen",
+              "mark_sent": "#/$defs/CmdMarkSent",
+              "offer": "#/$defs/CmdOffer",
+              "power_off": "#/$defs/CmdPowerOff",
+              "read_segment": "#/$defs/CmdReadSegment",
+              "release": "#/$defs/CmdRelease",
+              "set_order": "#/$defs/CmdSetOrder",
+              "set_policy": "#/$defs/CmdSetPolicy",
+              "set_time": "#/$defs/CmdSetTime",
+              "signed": "#/$defs/CmdSigned"
+            },
+            "propertyName": "cmd"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/CmdConfirm"
+            },
+            {
+              "$ref": "#/$defs/CmdMarkSent"
+            },
+            {
+              "$ref": "#/$defs/CmdAckPriority"
+            },
+            {
+              "$ref": "#/$defs/CmdSetPolicy"
+            },
+            {
+              "$ref": "#/$defs/CmdSetOrder"
+            },
+            {
+              "$ref": "#/$defs/CmdHandover"
+            },
+            {
+              "$ref": "#/$defs/CmdRelease"
+            },
+            {
+              "$ref": "#/$defs/CmdSetTime"
+            },
+            {
+              "$ref": "#/$defs/CmdFormat"
+            },
+            {
+              "$ref": "#/$defs/CmdPowerOff"
+            },
+            {
+              "$ref": "#/$defs/CmdReadSegment"
+            },
+            {
+              "$ref": "#/$defs/CmdOffer"
+            },
+            {
+              "$ref": "#/$defs/CmdCue"
+            },
+            {
+              "$ref": "#/$defs/CmdListen"
+            },
+            {
+              "$ref": "#/$defs/CmdSigned"
+            }
+          ],
+          "title": "Command"
+        },
+        "device_id": {
+          "title": "Device Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "device_id",
+        "command"
+      ],
+      "title": "DeviceCommand",
+      "type": "object"
+    },
+    "OrderEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "device_id": {
+          "title": "Device Id",
+          "type": "string"
+        },
+        "relays": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 4,
+          "title": "Relays",
+          "type": "array"
+        },
+        "version": {
+          "minimum": 0,
+          "title": "Version",
+          "type": "integer"
+        },
+        "wire": {
+          "anyOf": [
+            {
+              "maxLength": 2048,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "For an enrolled recorder (WP-SEC10): the signed `set_order` envelope. The relay writes it as it is instead of making its own",
+          "title": "Wire"
+        }
+      },
+      "required": [
+        "device_id",
+        "version",
+        "relays"
+      ],
+      "title": "OrderEntry",
+      "type": "object"
+    },
+    "Policy": {
+      "additionalProperties": false,
+      "properties": {
+        "advertising": {
+          "$ref": "#/$defs/AdvPolicy"
+        },
+        "buttons": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ButtonsPolicy"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Written for a recorder that reports `presses`; left out, the recorder uses the default map"
+        },
+        "detector": {
+          "$ref": "#/$defs/DetectorPolicy"
+        },
+        "protocol": {
+          "const": 1,
+          "default": 1,
+          "title": "Protocol",
+          "type": "integer"
+        },
+        "ptt": {
+          "$ref": "#/$defs/PttPolicy"
+        },
+        "storage": {
+          "$ref": "#/$defs/StoragePolicy"
+        },
+        "upload": {
+          "$ref": "#/$defs/UploadPolicy"
+        },
+        "version": {
+          "description": "Each save of the recording rules makes a new number; a recording keeps the one it started with",
+          "minimum": 0,
+          "title": "Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "version",
+        "upload",
+        "advertising",
+        "detector",
+        "storage",
+        "ptt"
+      ],
+      "title": "Policy",
+      "type": "object"
+    },
+    "PttPolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "context_window_s": {
+          "maximum": 3600,
+          "minimum": 0,
+          "title": "Context Window S",
+          "type": "integer"
+        },
+        "discard_without_speech_s": {
+          "maximum": 30,
+          "minimum": 1,
+          "title": "Discard Without Speech S",
+          "type": "integer"
+        },
+        "gesture": {
+          "enum": [
+            "tap_tap",
+            "hold"
+          ],
+          "title": "Gesture",
+          "type": "string"
+        },
+        "max_s": {
+          "maximum": 120,
+          "minimum": 10,
+          "title": "Max S",
+          "type": "integer"
+        },
+        "priority_advertising": {
+          "description": "After a memo, until a relay acknowledges it; the last step lasts until its until_s, then the normal schedule resumes",
+          "items": {
+            "$ref": "#/$defs/AdvStep"
+          },
+          "minItems": 1,
+          "title": "Priority Advertising",
+          "type": "array"
+        }
+      },
+      "required": [
+        "gesture",
+        "max_s",
+        "context_window_s",
+        "discard_without_speech_s",
+        "priority_advertising"
+      ],
+      "title": "PttPolicy",
+      "type": "object"
+    },
+    "RecordingRules": {
+      "additionalProperties": false,
+      "description": "The recording rules a relay applies to the next recording it starts (WP-N1, spec 5 criteria 17 to 20). `version` is the number of the rules, the same as the\n`Policy.version` that comes with it. A recording in progress keeps the rules it started with. Firmware constants (the 10 s activity hold) are not here.",
+      "properties": {
+        "buttons": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ButtonsPolicy"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The Buttons map of this version (WP-V2), for the relay's cues and its own button"
+        },
+        "max_min": {
+          "anyOf": [
+            {
+              "maximum": 1440,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "A recording longer than this is cut; None is no limit",
+          "title": "Max Min"
+        },
+        "min_speech_s": {
+          "description": "The least speech a recording must hold to be kept; shorter ones are discarded",
+          "maximum": 3600,
+          "minimum": 0,
+          "title": "Min Speech S",
+          "type": "integer"
+        },
+        "mode": {
+          "description": "auto: recording starts when someone speaks; manual: the recorder's button starts and stops it",
+          "enum": [
+            "auto",
+            "manual"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "phone_vad": {
+          "description": "The relay decides when someone is speaking, with its own detector",
+          "title": "Phone Vad",
+          "type": "boolean"
+        },
+        "priority_max_min": {
+          "description": "A priority recording (started with the button) stops by itself after this long",
+          "maximum": 1440,
+          "minimum": 1,
+          "title": "Priority Max Min",
+          "type": "integer"
+        },
+        "silence_s": {
+          "description": "Silence that ends a recording (auto only); the recorder sends 10 s past the last voice on top",
+          "maximum": 86400,
+          "minimum": 0,
+          "title": "Silence S",
+          "type": "integer"
+        },
+        "threshold": {
+          "description": "The relay detector's cutoff: lower picks up more speech",
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Threshold",
+          "type": "number"
+        },
+        "version": {
+          "minimum": 0,
+          "title": "Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "version",
+        "mode",
+        "silence_s",
+        "min_speech_s",
+        "phone_vad",
+        "threshold",
+        "priority_max_min"
+      ],
+      "title": "RecordingRules",
+      "type": "object"
+    },
+    "SegmentRef": {
+      "additionalProperties": false,
+      "properties": {
+        "recording_id": {
+          "maxLength": 32,
+          "minLength": 1,
+          "title": "Recording Id",
+          "type": "string"
+        },
+        "seqs": {
+          "items": {
+            "type": "integer"
+          },
+          "maxItems": 64,
+          "minItems": 1,
+          "title": "Seqs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "recording_id",
+        "seqs"
+      ],
+      "title": "SegmentRef",
+      "type": "object"
+    },
+    "StoragePolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "full_pct": {
+          "maximum": 100,
+          "minimum": 51,
+          "title": "Full Pct",
+          "type": "integer"
+        },
+        "on_full": {
+          "enum": [
+            "stop",
+            "overwrite_confirmed"
+          ],
+          "title": "On Full",
+          "type": "string"
+        },
+        "warn_pct": {
+          "maximum": 99,
+          "minimum": 50,
+          "title": "Warn Pct",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "warn_pct",
+        "full_pct",
+        "on_full"
+      ],
+      "title": "StoragePolicy",
+      "type": "object"
+    },
+    "UploadPolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "burst_minutes": {
+          "maximum": 1440,
+          "minimum": 1,
+          "title": "Burst Minutes",
+          "type": "integer"
+        },
+        "mode": {
+          "enum": [
+            "immediate",
+            "bursts",
+            "charging",
+            "manual"
+          ],
+          "title": "Mode",
+          "type": "string"
+        }
+      },
+      "required": [
+        "mode",
+        "burst_minutes"
+      ],
+      "title": "UploadPolicy",
+      "type": "object"
+    }
+  },
+  "$id": "https://texzel.local/protocol/v1/reply.json",
+  "additionalProperties": false,
+  "description": "Reply to a report: the policy and the recording rules when newer, relay order changes, and commands. A command for a device that is gone is dropped, not queued.\n`save_battery` lists the recorders this relay holds that the owner set to Save battery (the relay syncs those in bursts and the rest as they record); it is sent\nin every reply, so turning it off reaches the relay too.",
+  "properties": {
+    "commands": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/DeviceCommand"
+      },
+      "title": "Commands",
+      "type": "array"
+    },
+    "order": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/OrderEntry"
+      },
+      "title": "Order",
+      "type": "array"
+    },
+    "policy": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Policy"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "protocol": {
+      "const": 1,
+      "default": 1,
+      "title": "Protocol",
+      "type": "integer"
+    },
+    "rules": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RecordingRules"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "save_battery": {
+      "anyOf": [
+        {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Save Battery"
+    }
+  },
+  "title": "ReportReply",
+  "type": "object"
+}

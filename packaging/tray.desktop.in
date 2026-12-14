@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name={{tray_name}}
+Comment=Carries recordings from your wearables to your {{name}} server and imports audio from watched folders
+Exec={{command}} run
+Icon={{command}}
+Terminal=false
+Categories=AudioVideo;Utility;
+StartupNotify=false
+X-GNOME-Autostart-enabled=true

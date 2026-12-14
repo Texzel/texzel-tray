@@ -1,0 +1,108 @@
+{
+  "$schema": "../profile.schema.json",
+  "schema": 1,
+  "id": "omi/cv1",
+  "revision": 1,
+  "name": "Omi CV1",
+  "capability_model": "Omi CV1",
+  "boards": [
+    "omi_cv1"
+  ],
+  "clusters": {
+    "audio.in": {
+      "rev": 1,
+      "features": [
+        "hw_wake"
+      ],
+      "values": {
+        "mic": "t5838"
+      }
+    },
+    "buttons": {
+      "rev": 1,
+      "features": [
+        "single",
+        "double",
+        "triple",
+        "hold"
+      ],
+      "values": {
+        "count": 1
+      }
+    },
+    "haptic": {
+      "rev": 1,
+      "features": [
+        "patterns",
+        "real"
+      ],
+      "values": {
+        "simulated": false
+      }
+    },
+    "motion": {
+      "rev": 1,
+      "features": [
+        "wake"
+      ],
+      "values": {
+        "imu": "LSM6DS3TR-C"
+      }
+    },
+    "storage": {
+      "rev": 1,
+      "values": {
+        "type": "sd_nand",
+        "bytes": 512000000
+      }
+    },
+    "power": {
+      "rev": 1,
+      "features": [
+        "battery_sensing"
+      ],
+      "unconfirmed_features": [
+        "charge_state"
+      ]
+    },
+    "radio": {
+      "rev": 1,
+      "features": [
+        "ble",
+        "wifi"
+      ],
+      "unconfirmed_features": [
+        "ble_2m"
+      ],
+      "note": "Wi-Fi works only on USB power."
+    },
+    "security": {
+      "rev": 1,
+      "features": [
+        "seal",
+        "signed_cmd"
+      ],
+      "values": {
+        "key_store": "kmu"
+      }
+    }
+  },
+  "unconfirmed": {
+    "audio.out": {
+      "note": "The firmware lists no speaker output for the CV1. The hardware was not checked."
+    }
+  },
+  "absent": [
+    "wheel",
+    "touch",
+    "display",
+    "camera",
+    "led",
+    "runtime",
+    "npu",
+    "cards"
+  ],
+  "notes": [
+    "No firmware image has the Wearable App runtime yet. The cluster is added with the runtime (WP-PF8)."
+  ]
+}

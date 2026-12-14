@@ -1,0 +1,100 @@
+{
+  "$schema": "../profile.schema.json",
+  "schema": 1,
+  "id": "omi/dk1",
+  "revision": 1,
+  "name": "Omi DK1",
+  "capability_model": "Omi DK1",
+  "boards": [
+    "xiao_sense"
+  ],
+  "clusters": {
+    "audio.in": {
+      "rev": 1,
+      "values": {
+        "mic": "pdm"
+      }
+    },
+    "buttons": {
+      "rev": 1,
+      "features": [
+        "single",
+        "double",
+        "triple",
+        "hold"
+      ],
+      "values": {
+        "count": 1
+      }
+    },
+    "led": {
+      "rev": 1,
+      "values": {
+        "colours": [
+          "red"
+        ]
+      }
+    },
+    "motion": {
+      "rev": 1,
+      "features": [
+        "wake"
+      ],
+      "values": {
+        "imu": "LSM6DS3TR-C"
+      }
+    },
+    "storage": {
+      "rev": 1,
+      "values": {
+        "type": "flash",
+        "bytes": 2000000
+      }
+    },
+    "power": {
+      "rev": 1,
+      "features": [
+        "battery_sensing",
+        "charge_state"
+      ]
+    },
+    "radio": {
+      "rev": 1,
+      "features": [
+        "ble"
+      ],
+      "unconfirmed_features": [
+        "ble_2m"
+      ]
+    },
+    "security": {
+      "rev": 1,
+      "features": [
+        "seal",
+        "signed_cmd"
+      ],
+      "values": {
+        "key_store": "huk"
+      }
+    }
+  },
+  "unconfirmed": {
+    "audio.out": {
+      "note": "The firmware drives no amplifier on the DK1. The hardware was not checked."
+    }
+  },
+  "absent": [
+    "wheel",
+    "touch",
+    "display",
+    "camera",
+    "haptic",
+    "runtime",
+    "npu",
+    "cards"
+  ],
+  "notes": [
+    "No firmware image has the Wearable App runtime yet. The cluster is added with the runtime (WP-PF8).",
+    "The key store is huk in Secure mode. In Standard mode the storage key comes from the chip id, which is weaker (docs/sec10-protocol.md in the firmware)."
+  ]
+}

@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+.ogg-check.opus
+design/tray/shots/
+texzel_tray/requirements.lock

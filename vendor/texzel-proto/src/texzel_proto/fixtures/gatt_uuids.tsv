@@ -1,0 +1,5 @@
+# name slot uuid properties   (base 7a1fSSSS-6d72-4969-9c3e-5b2d8f4a1c07, SSSS is the slot; see texzel_server/protocol/gatt.py)
+service 0001 7a1f0001-6d72-4969-9c3e-5b2d8f4a1c07 primary
+command 0002 7a1f0002-6d72-4969-9c3e-5b2d8f4a1c07 write,write_no_response
+event 0003 7a1f0003-6d72-4969-9c3e-5b2d8f4a1c07 notify
+data 0004 7a1f0004-6d72-4969-9c3e-5b2d8f4a1c07 notify

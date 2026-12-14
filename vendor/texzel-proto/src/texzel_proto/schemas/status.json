@@ -1,0 +1,183 @@
+{
+  "$defs": {
+    "Pending": {
+      "additionalProperties": false,
+      "description": "What the device holds that has not reached a relay. A relay that sees `instruction` above 0 pulls at once.",
+      "properties": {
+        "context": {
+          "minimum": 0,
+          "title": "Context",
+          "type": "integer"
+        },
+        "instruction": {
+          "minimum": 0,
+          "title": "Instruction",
+          "type": "integer"
+        },
+        "oldest_instruction_at": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Stamp"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "instruction",
+        "context"
+      ],
+      "title": "Pending",
+      "type": "object"
+    },
+    "Stamp": {
+      "additionalProperties": false,
+      "description": "A moment on the wearable: its clock (corrected by the relay on sync) and its monotonic counter.",
+      "properties": {
+        "clock_ms": {
+          "minimum": 0,
+          "title": "Clock Ms",
+          "type": "integer"
+        },
+        "mono_ms": {
+          "minimum": 0,
+          "title": "Mono Ms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "clock_ms",
+        "mono_ms"
+      ],
+      "title": "Stamp",
+      "type": "object"
+    },
+    "StorageStatus": {
+      "additionalProperties": false,
+      "properties": {
+        "lost_unconfirmed": {
+          "description": "Segments overwritten before the server confirmed them; each wrote a marker",
+          "minimum": 0,
+          "title": "Lost Unconfirmed",
+          "type": "integer"
+        },
+        "state": {
+          "enum": [
+            "ok",
+            "no_storage",
+            "foreign_card",
+            "blank_card",
+            "io_error",
+            "full"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "total_bytes": {
+          "minimum": 0,
+          "title": "Total Bytes",
+          "type": "integer"
+        },
+        "unconfirmed": {
+          "description": "Segments in state new or sent",
+          "minimum": 0,
+          "title": "Unconfirmed",
+          "type": "integer"
+        },
+        "used_bytes": {
+          "minimum": 0,
+          "title": "Used Bytes",
+          "type": "integer"
+        },
+        "worst_stall_ms": {
+          "minimum": 0,
+          "title": "Worst Stall Ms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "state",
+        "used_bytes",
+        "total_bytes",
+        "worst_stall_ms",
+        "unconfirmed",
+        "lost_unconfirmed"
+      ],
+      "title": "StorageStatus",
+      "type": "object"
+    }
+  },
+  "$id": "https://texzel.local/protocol/v1/status.json",
+  "additionalProperties": false,
+  "properties": {
+    "adv_phase": {
+      "enum": [
+        "fast",
+        "quick",
+        "normal",
+        "slow",
+        "sleep",
+        "priority",
+        "held"
+      ],
+      "title": "Adv Phase",
+      "type": "string"
+    },
+    "at": {
+      "$ref": "#/$defs/Stamp"
+    },
+    "battery_pct": {
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Battery Pct",
+      "type": "integer"
+    },
+    "charging": {
+      "title": "Charging",
+      "type": "boolean"
+    },
+    "device_id": {
+      "maxLength": 32,
+      "minLength": 1,
+      "title": "Device Id",
+      "type": "string"
+    },
+    "pending": {
+      "$ref": "#/$defs/Pending"
+    },
+    "policy_version": {
+      "minimum": 0,
+      "title": "Policy Version",
+      "type": "integer"
+    },
+    "protocol": {
+      "const": 1,
+      "default": 1,
+      "title": "Protocol",
+      "type": "integer"
+    },
+    "recording": {
+      "title": "Recording",
+      "type": "boolean"
+    },
+    "storage": {
+      "$ref": "#/$defs/StorageStatus"
+    }
+  },
+  "required": [
+    "device_id",
+    "at",
+    "battery_pct",
+    "charging",
+    "storage",
+    "pending",
+    "adv_phase",
+    "recording",
+    "policy_version"
+  ],
+  "title": "DeviceStatus",
+  "type": "object"
+}

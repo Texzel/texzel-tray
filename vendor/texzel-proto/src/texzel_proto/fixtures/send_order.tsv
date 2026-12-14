@@ -1,0 +1,12 @@
+# name class start_s state   (the segments, in the order written)
+s0 context 0 new
+s1 context 60 new
+s2 context 120 new
+s3 instruction 180 new
+s4 normal 180 new
+s5 normal 241 new
+expect charging connect charging=0: s3 s2 s1 s0
+expect charging connect charging=1: s3 s2 s1 s0 s4 s5
+expect manual connect charging=0: s3 s2 s1 s0
+expect manual manual charging=0: s3 s2 s1 s0 s4 s5
+expect immediate connect charging=0: s3 s2 s1 s0 s4 s5

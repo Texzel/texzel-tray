@@ -1,0 +1,30 @@
+{
+  "name": "Texzel",
+  "short_name": "Texzel",
+  "slug": "texzel",
+  "domain": "texzel.com",
+  "mark": {
+    "placeholder": true,
+    "todo": "A neutral square. The Texzel marks are in texzel_tray/gui/icons/ and follow TRADEMARKS.md.",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\"><rect x=\"3\" y=\"3\" width=\"10\" height=\"10\" fill=\"currentColor\"/></svg>"
+  },
+  "colors": {
+    "app": "#111318",
+    "main": "#14171C",
+    "raised": "#1A1D23",
+    "inset": "#0F1115",
+    "hover": "#191C22",
+    "selected": "#1F232A",
+    "border": "#23262D",
+    "border_strong": "#2C3038",
+    "text": "#F4F2EC",
+    "text_2": "#B4B8C0",
+    "text_3": "#8A909B",
+    "accent": "#E5482B",
+    "ok": "#52c793",
+    "warn": "#ebb94e",
+    "err": "#f0746c",
+    "proc": "#86b6f6",
+    "pill": "#2C3038"
+  }
+}

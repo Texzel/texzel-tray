@@ -1,0 +1,290 @@
+{
+  "$defs": {
+    "CueMark": {
+      "additionalProperties": false,
+      "description": "A cue that sounded or buzzed during a segment, as an offset from its start and how long it lasts (the DK2 hears its own tones).",
+      "properties": {
+        "at_ms": {
+          "minimum": 0,
+          "title": "At Ms",
+          "type": "integer"
+        },
+        "len_ms": {
+          "minimum": 0,
+          "title": "Len Ms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "at_ms",
+        "len_ms"
+      ],
+      "title": "CueMark",
+      "type": "object"
+    },
+    "PttSpan": {
+      "additionalProperties": false,
+      "description": "Marks the stretch of an ambient segment that was written while a memo was captured; the server cuts it (WP-18 span model).",
+      "properties": {
+        "end_ms": {
+          "minimum": 0,
+          "title": "End Ms",
+          "type": "integer"
+        },
+        "start_ms": {
+          "description": "Offset into the segment",
+          "minimum": 0,
+          "title": "Start Ms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "start_ms",
+        "end_ms"
+      ],
+      "title": "PttSpan",
+      "type": "object"
+    },
+    "Stamp": {
+      "additionalProperties": false,
+      "description": "A moment on the wearable: its clock (corrected by the relay on sync) and its monotonic counter.",
+      "properties": {
+        "clock_ms": {
+          "minimum": 0,
+          "title": "Clock Ms",
+          "type": "integer"
+        },
+        "mono_ms": {
+          "minimum": 0,
+          "title": "Mono Ms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "clock_ms",
+        "mono_ms"
+      ],
+      "title": "Stamp",
+      "type": "object"
+    }
+  },
+  "$id": "https://texzel.local/protocol/v1/segment.json",
+  "additionalProperties": false,
+  "description": "One entry of the segment index (firmware plan 1) with the class fields of the priority plan 2.1 and the anchor of audio pipeline 5.5.",
+  "properties": {
+    "action": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Za-z0-9_.:-]{1,15}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The action id the policy gave the pattern; for a turn, the id of the `listen` command",
+      "title": "Action"
+    },
+    "class": {
+      "enum": [
+        "instruction",
+        "context",
+        "normal"
+      ],
+      "title": "Class",
+      "type": "string"
+    },
+    "context_for": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The memo recording id a context segment belongs to",
+      "title": "Context For"
+    },
+    "cue_marks": {
+      "anyOf": [
+        {
+          "items": {
+            "$ref": "#/$defs/CueMark"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "When a cue sounded, so the server cuts 150 ms around each before ASR",
+      "title": "Cue Marks"
+    },
+    "device_id": {
+      "maxLength": 32,
+      "minLength": 1,
+      "title": "Device Id",
+      "type": "string"
+    },
+    "length_ms": {
+      "exclusiveMinimum": 0,
+      "title": "Length Ms",
+      "type": "integer"
+    },
+    "packets": {
+      "description": "Opus packets in the segment",
+      "exclusiveMinimum": 0,
+      "title": "Packets",
+      "type": "integer"
+    },
+    "press": {
+      "anyOf": [
+        {
+          "enum": [
+            "single",
+            "double",
+            "triple",
+            "hold"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The pattern that started the capture. Left out for a turn opened by `listen`",
+      "title": "Press"
+    },
+    "protocol": {
+      "const": 1,
+      "default": 1,
+      "title": "Protocol",
+      "type": "integer"
+    },
+    "ptt_pressed_at": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Stamp"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "ptt_released_at": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Stamp"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "ptt_span": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PttSpan"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "recording_id": {
+      "description": "A memo is its own recording id, with its own segments",
+      "maxLength": 32,
+      "minLength": 1,
+      "title": "Recording Id",
+      "type": "string"
+    },
+    "seq": {
+      "minimum": 0,
+      "title": "Seq",
+      "type": "integer"
+    },
+    "sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Sha256",
+      "type": "string"
+    },
+    "start": {
+      "$ref": "#/$defs/Stamp"
+    },
+    "state": {
+      "enum": [
+        "new",
+        "sent",
+        "confirmed"
+      ],
+      "title": "State",
+      "type": "string"
+    },
+    "thread_id": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Za-z0-9_.:-]{1,15}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Only for a turn opened by `listen`: the thread the command named",
+      "title": "Thread Id"
+    },
+    "turn": {
+      "anyOf": [
+        {
+          "maximum": 65535,
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Only for a turn, when the command named one",
+      "title": "Turn"
+    },
+    "wall_start_ms": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The segment anchor: epoch ms, set once a relay has corrected the clock",
+      "title": "Wall Start Ms"
+    }
+  },
+  "required": [
+    "device_id",
+    "recording_id",
+    "seq",
+    "start",
+    "length_ms",
+    "packets",
+    "sha256",
+    "state",
+    "class"
+  ],
+  "title": "SegmentRecord",
+  "type": "object"
+}

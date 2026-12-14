@@ -1,0 +1,147 @@
+{
+  "$defs": {
+    "CaptureTrackSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "input_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Input Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "mic",
+            "system",
+            "tab"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "label": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "recording_id": {
+          "description": "The source uploads this track as this recording, piece by piece",
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.-]+$",
+          "title": "Recording Id",
+          "type": "string"
+        },
+        "role": {
+          "description": "you: the owner's own microphone. others: everything else",
+          "enum": [
+            "you",
+            "others"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "track_id": {
+          "maxLength": 48,
+          "minLength": 1,
+          "title": "Track Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "track_id",
+        "recording_id",
+        "input_id",
+        "kind",
+        "role",
+        "label"
+      ],
+      "title": "CaptureTrackSpec",
+      "type": "object"
+    }
+  },
+  "$id": "https://texzel.local/protocol/v1/capture_command.json",
+  "additionalProperties": false,
+  "properties": {
+    "action": {
+      "enum": [
+        "start",
+        "stop",
+        "status"
+      ],
+      "title": "Action",
+      "type": "string"
+    },
+    "command_id": {
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Command Id",
+      "type": "string"
+    },
+    "consent_text": {
+      "default": "",
+      "description": "For start: the reminder the source shows to the person at the device",
+      "maxLength": 600,
+      "title": "Consent Text",
+      "type": "string"
+    },
+    "issued_at_ms": {
+      "description": "Epoch ms on the server. A source drops a start older than 60 s",
+      "minimum": 0,
+      "title": "Issued At Ms",
+      "type": "integer"
+    },
+    "max_s": {
+      "default": 0,
+      "description": "For start: the source stops by itself after this long. 0 means the server stops it",
+      "maximum": 86400,
+      "minimum": 0,
+      "title": "Max S",
+      "type": "integer"
+    },
+    "meeting_id": {
+      "maxLength": 32,
+      "minLength": 1,
+      "title": "Meeting Id",
+      "type": "string"
+    },
+    "protocol": {
+      "const": 1,
+      "default": 1,
+      "title": "Protocol",
+      "type": "integer"
+    },
+    "rules_version": {
+      "default": 0,
+      "description": "For start: the meeting rules the meeting was made with",
+      "minimum": 0,
+      "title": "Rules Version",
+      "type": "integer"
+    },
+    "source_id": {
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Source Id",
+      "type": "string"
+    },
+    "tracks": {
+      "default": [],
+      "description": "For start: the inputs to record. Empty for stop and status",
+      "items": {
+        "$ref": "#/$defs/CaptureTrackSpec"
+      },
+      "maxItems": 16,
+      "title": "Tracks",
+      "type": "array"
+    }
+  },
+  "required": [
+    "command_id",
+    "action",
+    "meeting_id",
+    "source_id",
+    "issued_at_ms"
+  ],
+  "title": "CaptureCommand",
+  "type": "object"
+}

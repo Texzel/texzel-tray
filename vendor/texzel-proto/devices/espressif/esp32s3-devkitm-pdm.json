@@ -1,0 +1,71 @@
+{
+  "$schema": "../profile.schema.json",
+  "schema": 1,
+  "id": "espressif/esp32s3-devkitm-pdm",
+  "revision": 1,
+  "name": "ESP32-S3 DevKitM-1 with a PDM microphone",
+  "capability_model": "ESP32-S3 DevKitM-1 PDM",
+  "boards": [
+    "esp32s3_pdm"
+  ],
+  "clusters": {
+    "audio.in": {
+      "rev": 1,
+      "values": {
+        "mic": "pdm"
+      }
+    },
+    "buttons": {
+      "rev": 1,
+      "features": [
+        "single",
+        "double",
+        "triple",
+        "hold"
+      ],
+      "values": {
+        "count": 1
+      }
+    },
+    "storage": {
+      "rev": 1,
+      "features": [
+        "removable"
+      ],
+      "values": {
+        "type": "sd_card",
+        "bytes": 32000000000
+      }
+    },
+    "radio": {
+      "rev": 1,
+      "features": [
+        "ble",
+        "wifi"
+      ],
+      "unconfirmed_features": [
+        "ble_2m"
+      ]
+    }
+  },
+  "unconfirmed": {},
+  "absent": [
+    "audio.out",
+    "wheel",
+    "touch",
+    "display",
+    "camera",
+    "haptic",
+    "led",
+    "motion",
+    "power",
+    "security",
+    "runtime",
+    "npu",
+    "cards"
+  ],
+  "notes": [
+    "No firmware image has the Wearable App runtime yet. The cluster is added with the runtime (WP-PF8).",
+    "These images do not seal audio. The security cluster is added after WP-PF11."
+  ]
+}

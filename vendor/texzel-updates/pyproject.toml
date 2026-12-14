@@ -1,0 +1,43 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "texzel-updates"
+version = "0.2.0"
+description = "Release tool for Texzel: builds and signs the TUF repository that every Texzel part checks before it updates."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Sajid Ahamed" }]
+keywords = ["tuf", "updates", "release", "signing", "texzel"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Topic :: Security :: Cryptography",
+    "Topic :: System :: Software Distribution",
+    "Typing :: Typed",
+]
+dependencies = [
+    "pyrage>=1.4.0",
+    "pyyaml>=6",
+    "securesystemslib[crypto]>=1.6.0",
+    "tuf>=7.0.1",
+]
+
+[project.scripts]
+texzel-release = "texzel_updates.cli:main"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=8",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/texzel_updates"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

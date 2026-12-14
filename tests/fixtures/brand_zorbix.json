@@ -1,0 +1,30 @@
+{
+  "name": "Zorbix",
+  "short_name": "Zorbix",
+  "slug": "zorbix",
+  "domain": "zorbix.invalid",
+  "mark": {
+    "placeholder": true,
+    "todo": "Test brand. It is not a product.",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\"><rect x=\"3\" y=\"3\" width=\"10\" height=\"10\" fill=\"currentColor\"/></svg>"
+  },
+  "colors": {
+    "app": "#0e0e10",
+    "main": "#141416",
+    "raised": "#1a1a1d",
+    "inset": "#0f0f11",
+    "hover": "rgba(255,255,255,0.05)",
+    "selected": "rgba(255,255,255,0.085)",
+    "border": "rgba(255,255,255,0.06)",
+    "border_strong": "rgba(255,255,255,0.10)",
+    "text": "#ededef",
+    "text_2": "#a8aab1",
+    "text_3": "#898c94",
+    "accent": "#f0745f",
+    "ok": "#52c793",
+    "warn": "#ebb94e",
+    "err": "#f0746c",
+    "proc": "#86b6f6",
+    "pill": "rgba(255,255,255,0.075)"
+  }
+}

@@ -1,0 +1,382 @@
+{
+  "$defs": {
+    "AdvPolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "fast_reset_s": {
+          "description": "Speech, a button press, the charger, a full segment above 80% and motion jump back to fast for this long",
+          "exclusiveMinimum": 0,
+          "title": "Fast Reset S",
+          "type": "integer"
+        },
+        "sleep": {
+          "$ref": "#/$defs/AdvSleep",
+          "description": "After the last step: advertise on_s, radio off off_s, repeating"
+        },
+        "steps": {
+          "description": "Fast, quick, normal and slow, by time since the last relay",
+          "items": {
+            "$ref": "#/$defs/AdvStep"
+          },
+          "minItems": 1,
+          "title": "Steps",
+          "type": "array"
+        }
+      },
+      "required": [
+        "steps",
+        "sleep",
+        "fast_reset_s"
+      ],
+      "title": "AdvPolicy",
+      "type": "object"
+    },
+    "AdvSleep": {
+      "additionalProperties": false,
+      "properties": {
+        "interval_ms": {
+          "maximum": 10240,
+          "minimum": 20,
+          "title": "Interval Ms",
+          "type": "integer"
+        },
+        "off_s": {
+          "exclusiveMinimum": 0,
+          "title": "Off S",
+          "type": "integer"
+        },
+        "on_s": {
+          "exclusiveMinimum": 0,
+          "title": "On S",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "on_s",
+        "interval_ms",
+        "off_s"
+      ],
+      "title": "AdvSleep",
+      "type": "object"
+    },
+    "AdvStep": {
+      "additionalProperties": false,
+      "properties": {
+        "interval_ms": {
+          "maximum": 10240,
+          "minimum": 20,
+          "title": "Interval Ms",
+          "type": "integer"
+        },
+        "until_s": {
+          "description": "This step lasts until this many seconds after the trigger",
+          "exclusiveMinimum": 0,
+          "title": "Until S",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "until_s",
+        "interval_ms"
+      ],
+      "title": "AdvStep",
+      "type": "object"
+    },
+    "ButtonAction": {
+      "additionalProperties": false,
+      "description": "What one press pattern does. `action` is an id the device never reads: it copies it into the segment. `off` means the pattern does nothing and carries no other key.\nAny other action needs all three: the cue that plays when it starts, whether the relay sends `listen` after a spoken reply, and the silence that ends the capture\n(0 means only a press ends it).",
+      "properties": {
+        "action": {
+          "pattern": "^[A-Za-z0-9_.:-]{1,15}$",
+          "title": "Action",
+          "type": "string"
+        },
+        "cue": {
+          "anyOf": [
+            {
+              "enum": [
+                "memo",
+                "ask",
+                "none"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cue"
+        },
+        "listen_after_reply": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Listen After Reply"
+        },
+        "silence_end_ms": {
+          "anyOf": [
+            {
+              "maximum": 30000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "0, or 1000 to 30000. The wire name is milliseconds because the default wait is 1.5 s; Settings shows seconds",
+          "title": "Silence End Ms"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "title": "ButtonAction",
+      "type": "object"
+    },
+    "ButtonsPolicy": {
+      "additionalProperties": false,
+      "description": "The Buttons map of the recording rules (WP-V2): one entry for each press pattern, and the wait after a release that counts presses. It is part of the policy and\nthe rules, so it has their version. A policy with no such block is valid: the recorder uses the default map.",
+      "properties": {
+        "double": {
+          "$ref": "#/$defs/ButtonAction"
+        },
+        "hold": {
+          "$ref": "#/$defs/ButtonAction"
+        },
+        "single": {
+          "$ref": "#/$defs/ButtonAction"
+        },
+        "tap_window_ms": {
+          "default": 400,
+          "description": "The wait after a release. Settings offers 250, 400 and 600",
+          "maximum": 1000,
+          "minimum": 150,
+          "title": "Tap Window Ms",
+          "type": "integer"
+        },
+        "triple": {
+          "$ref": "#/$defs/ButtonAction"
+        }
+      },
+      "required": [
+        "single",
+        "double",
+        "triple",
+        "hold"
+      ],
+      "title": "ButtonsPolicy",
+      "type": "object"
+    },
+    "DetectorPolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "hangover_s": {
+          "maximum": 60,
+          "minimum": 1,
+          "title": "Hangover S",
+          "type": "integer"
+        },
+        "mode": {
+          "enum": [
+            "always_on",
+            "push_to_talk",
+            "always_record"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "preroll_s": {
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Preroll S",
+          "type": "integer"
+        },
+        "threshold_db": {
+          "description": "How far above the background speech must rise to start recording",
+          "maximum": 30,
+          "minimum": 3,
+          "title": "Threshold Db",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "mode",
+        "threshold_db",
+        "hangover_s",
+        "preroll_s"
+      ],
+      "title": "DetectorPolicy",
+      "type": "object"
+    },
+    "PttPolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "context_window_s": {
+          "maximum": 3600,
+          "minimum": 0,
+          "title": "Context Window S",
+          "type": "integer"
+        },
+        "discard_without_speech_s": {
+          "maximum": 30,
+          "minimum": 1,
+          "title": "Discard Without Speech S",
+          "type": "integer"
+        },
+        "gesture": {
+          "enum": [
+            "tap_tap",
+            "hold"
+          ],
+          "title": "Gesture",
+          "type": "string"
+        },
+        "max_s": {
+          "maximum": 120,
+          "minimum": 10,
+          "title": "Max S",
+          "type": "integer"
+        },
+        "priority_advertising": {
+          "description": "After a memo, until a relay acknowledges it; the last step lasts until its until_s, then the normal schedule resumes",
+          "items": {
+            "$ref": "#/$defs/AdvStep"
+          },
+          "minItems": 1,
+          "title": "Priority Advertising",
+          "type": "array"
+        }
+      },
+      "required": [
+        "gesture",
+        "max_s",
+        "context_window_s",
+        "discard_without_speech_s",
+        "priority_advertising"
+      ],
+      "title": "PttPolicy",
+      "type": "object"
+    },
+    "StoragePolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "full_pct": {
+          "maximum": 100,
+          "minimum": 51,
+          "title": "Full Pct",
+          "type": "integer"
+        },
+        "on_full": {
+          "enum": [
+            "stop",
+            "overwrite_confirmed"
+          ],
+          "title": "On Full",
+          "type": "string"
+        },
+        "warn_pct": {
+          "maximum": 99,
+          "minimum": 50,
+          "title": "Warn Pct",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "warn_pct",
+        "full_pct",
+        "on_full"
+      ],
+      "title": "StoragePolicy",
+      "type": "object"
+    },
+    "UploadPolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "burst_minutes": {
+          "maximum": 1440,
+          "minimum": 1,
+          "title": "Burst Minutes",
+          "type": "integer"
+        },
+        "mode": {
+          "enum": [
+            "immediate",
+            "bursts",
+            "charging",
+            "manual"
+          ],
+          "title": "Mode",
+          "type": "string"
+        }
+      },
+      "required": [
+        "mode",
+        "burst_minutes"
+      ],
+      "title": "UploadPolicy",
+      "type": "object"
+    }
+  },
+  "$id": "https://texzel.local/protocol/v1/policy.json",
+  "additionalProperties": false,
+  "properties": {
+    "advertising": {
+      "$ref": "#/$defs/AdvPolicy"
+    },
+    "buttons": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ButtonsPolicy"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Written for a recorder that reports `presses`; left out, the recorder uses the default map"
+    },
+    "detector": {
+      "$ref": "#/$defs/DetectorPolicy"
+    },
+    "protocol": {
+      "const": 1,
+      "default": 1,
+      "title": "Protocol",
+      "type": "integer"
+    },
+    "ptt": {
+      "$ref": "#/$defs/PttPolicy"
+    },
+    "storage": {
+      "$ref": "#/$defs/StoragePolicy"
+    },
+    "upload": {
+      "$ref": "#/$defs/UploadPolicy"
+    },
+    "version": {
+      "description": "Each save of the recording rules makes a new number; a recording keeps the one it started with",
+      "minimum": 0,
+      "title": "Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "version",
+    "upload",
+    "advertising",
+    "detector",
+    "storage",
+    "ptt"
+  ],
+  "title": "Policy",
+  "type": "object"
+}

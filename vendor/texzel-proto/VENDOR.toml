@@ -1,0 +1,4 @@
+repo = "https://github.com/Texzel/texzel-proto.git"
+tag = "v1.0.1"
+commit = "6c25204802969a9e440c6e59c7d6ccb2f62d184b"
+sha256 = "38d9bba571686500ba4bbff58baf406900bc107c777312a648536a704b61769e"

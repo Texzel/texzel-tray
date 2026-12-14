@@ -1,0 +1,1 @@
+{"note":"offer","segments":[{"class":"normal","length_ms":600000,"packets":30000,"ptt_span":{"end_ms":135000,"start_ms":120000},"recording_id":"r1","seq":3,"sha256":"0000000000000000000000000000000000000000000000000000000000000002","size":2520000,"start":{"clock_ms":1700000700000,"mono_ms":700000},"state":"new"}],"start":2,"tag":21,"total":3}

@@ -1,0 +1,40 @@
+[project]
+name = "texzel-proto"
+version = "1.0.1"
+description = "The Texzel device protocol: JSON Schemas, byte exact fixtures, GATT and advertising tables, device profiles and the Python models, plus a simulated wearable"
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Sajid Ahamed" }]
+keywords = ["texzel", "protocol", "ble", "gatt", "json-schema", "wearable", "firmware"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+]
+dependencies = [
+    "pydantic>=2.9",
+]
+
+[project.optional-dependencies]
+# The simulated wearable (texzel_proto.sim). It needs no package beyond the core ones, so the extra is empty today. It exists so that
+# users write `texzel-proto[sim]` and keep working if the simulator gains a dependency.
+sim = []
+
+[dependency-groups]
+dev = ["pytest>=8.3", "jsonschema>=4.21"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/texzel_proto"]
+
+[tool.hatch.build.targets.wheel.force-include]
+# The device profiles stay in `devices/` at the repository root (the firmware reads them there). The wheel carries them inside the package.
+"devices" = "texzel_proto/_devices"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

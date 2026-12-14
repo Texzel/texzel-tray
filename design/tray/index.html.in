@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{tray_name}} screens</title>
+<!--
+  Template: tools/gen_brand.py makes index.html from this file and texzel_tray/brand.json. Edit this file, not index.html.
+  The windows and the menu of the tray are drawn here first. The Qt windows (texzel_tray/gui) follow this page, and texzel_tray/gui/theme.py has the same
+  token names. The look is a small sibling of the web app: a neutral ground (white in light, near black in dark), hairlines, dense rows, 13 px text,
+  Inter with the system face as the fallback, line icons in the side bar, radius 6 px on controls, coral for the one main action of a page, and colour
+  only where it has a meaning (a state). One window with four pages (Pairing, Recorders, Watch Folders, Status) and the menu of the tray icon.
+  Switch the tone with data-theme on the html element (dark or light). design/tray/shoot.py renders both.
+-->
+<style>
+  :root, :root[data-theme=dark] {
+    --app:#111318; --main:#14171C; --raised:#1A1D23; --inset:#0F1115;
+    --hover:#191C22; --selected:#1F232A;
+    --border:#23262D; --border-strong:#2C3038;
+    --text:#F4F2EC; --text-2:#B4B8C0; --text-3:#8A909B;
+    --accent:#E5482B; --accent-deep:#CC3D20; --on-accent:#FFFFFF;
+    --ok:#52c793; --warn:#ebb94e; --err:#f0746c; --proc:#86b6f6;
+    --chip-ok:rgba(63,178,127,.14); --chip-warn:rgba(224,168,58,.14); --chip-err:rgba(229,83,75,.14); --chip-proc:rgba(91,155,240,.15);
+    --pill:#2C3038; --sheet:#08090b;
+    --mark-light:none; --mark-dark:block;
+  }
+  :root[data-theme=light] {
+    --app:#f5f5f7; --main:#ffffff; --raised:#ffffff; --inset:#f6f6f7;
+    --hover:#efeff1; --selected:#e8e9ed;
+    --border:rgba(0,0,0,.08); --border-strong:rgba(0,0,0,.14);
+    --text:#111318; --text-2:#4A4F59; --text-3:#5F646E;
+    --accent:#E5482B; --accent-deep:#CC3D20; --on-accent:#FFFFFF;
+    --ok:#1F7A55; --warn:#8A6400; --err:#B3261E; --proc:#1F64A8;
+    --chip-ok:rgba(47,156,107,.12); --chip-warn:rgba(185,129,26,.14); --chip-err:rgba(214,69,61,.12); --chip-proc:rgba(47,111,208,.11);
+    --pill:rgba(0,0,0,.07); --sheet:#d9d9dd;
+    --mark-light:block; --mark-dark:none;
+  }
+  * { box-sizing:border-box; margin:0; }
+  body { background:var(--sheet); color:var(--text); font:13px/20px Inter,"Segoe UI",system-ui,"Noto Sans",sans-serif; font-variant-numeric:tabular-nums; padding:24px; }
+  h1.sheet { font-size:15px; font-weight:600; margin:0 0 16px; color:var(--text-2); }
+  .wall { display:flex; flex-wrap:wrap; gap:24px; align-items:flex-start; }
+  figcaption { color:var(--text-2); font-size:12px; margin:0 0 6px; }
+  .win { width:760px; height:500px; background:var(--main); border:1px solid var(--border-strong); display:flex; overflow:hidden; }
+  .nav { width:176px; background:var(--app); border-right:1px solid var(--border); padding:8px 6px; display:flex; flex-direction:column; gap:2px; flex:none; }
+  .brand { height:36px; display:flex; align-items:center; gap:8px; padding:0 8px; margin-bottom:8px; font-size:15px; font-weight:600; }
+  .brand img { width:32px; height:32px; }
+  .brand .m-l { display:var(--mark-light); } .brand .m-d { display:var(--mark-dark); }
+  .nav .it { white-space:nowrap; height:30px; display:flex; align-items:center; gap:8px; padding:0 8px; border-radius:6px; color:var(--text-2); font-weight:500; }
+  .nav .it svg { width:16px; height:16px; flex:none; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+  .nav .it.on { background:var(--selected); color:var(--text); }
+  .nav .count { margin-left:auto; }
+  .pg { flex:1; display:flex; flex-direction:column; min-width:0; }
+  .bar { height:44px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:8px; padding:0 14px; flex:none; }
+  .bar h2 { font-size:15px; font-weight:600; flex:1; }
+  .btn { height:28px; padding:0 12px; border-radius:6px; background:var(--raised); color:var(--text); border:1px solid var(--border-strong); font-weight:500; display:inline-flex; align-items:center; white-space:nowrap; }
+  .btn.pri { background:var(--accent-deep); color:var(--on-accent); border-color:var(--accent-deep); }
+  .btn.sm { height:24px; padding:0 8px; font-size:12px; }
+  .btn.dis { color:var(--text-3); background:var(--hover); border-color:var(--border); }
+  .sec { height:30px; display:flex; align-items:center; gap:8px; padding:0 14px; border-bottom:1px solid var(--border); font-weight:600; font-size:12px; color:var(--text-2); flex:none; }
+  .sec .act { margin-left:auto; font-weight:400; white-space:nowrap; }
+  .count { min-width:20px; height:18px; padding:0 6px; border-radius:9px; background:var(--pill); color:var(--text-2); font-size:11px; line-height:18px; display:inline-block; text-align:center; font-weight:500; }
+  .body { flex:1; overflow:hidden; min-height:0; }
+  .row { display:flex; gap:12px; padding:6px 14px; border-bottom:1px solid var(--border); align-items:flex-start; min-height:48px; }
+  .row .m { flex:1; min-width:0; padding-top:1px; }
+  .row .ti { font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .row .s { color:var(--text-2); font-size:12px; line-height:18px; display:flex; gap:0 12px; flex-wrap:wrap; }
+  .row .a { display:flex; gap:6px; flex:none; align-items:center; align-self:center; }
+  .row .count { align-self:center; }
+  .dot { width:8px; height:8px; border-radius:50%; flex:none; background:var(--text-3); margin-top:6px; }
+  .dot.ok { background:var(--ok); } .dot.proc { background:var(--proc); } .dot.warn { background:var(--warn); } .dot.err { background:var(--err); }
+  .chip { height:18px; padding:0 6px; border-radius:4px; font-size:11px; line-height:18px; display:inline-block; font-weight:500; }
+  .chip.ok { background:var(--chip-ok); color:var(--ok); } .chip.proc { background:var(--chip-proc); color:var(--proc); }
+  .chip.err { background:var(--chip-err); color:var(--err); } .chip.warn { background:var(--chip-warn); color:var(--warn); }
+  .form { padding:14px; display:flex; flex-direction:column; gap:10px; max-width:460px; }
+  label { color:var(--text-2); font-size:12px; font-weight:500; display:block; margin-bottom:4px; }
+  .in { height:30px; border-radius:6px; background:var(--inset); border:1px solid var(--border-strong); padding:0 10px; display:flex; align-items:center; color:var(--text); }
+  .muted { color:var(--text-2); }
+  .note { padding:10px 14px; color:var(--text-2); border-bottom:1px solid var(--border); }
+  .note.err { color:var(--err); } .note.warn { color:var(--warn); }
+  .kv { display:grid; grid-template-columns:150px 1fr; padding:7px 14px; border-bottom:1px solid var(--border); }
+  .kv span:first-child { color:var(--text-2); }
+  .split { flex:1; display:flex; min-height:0; }
+  .list { width:250px; border-right:1px solid var(--border); flex:none; overflow:hidden; }
+  .list .row { min-height:44px; }
+  .list .row.on { background:var(--selected); }
+  .detail { flex:1; display:flex; flex-direction:column; min-width:0; }
+  .opts { display:flex; gap:8px; padding:8px 14px; border-bottom:1px solid var(--border); align-items:center; flex-wrap:wrap; }
+  .chk { display:inline-flex; align-items:center; gap:6px; color:var(--text); }
+  .chk i { width:14px; height:14px; border-radius:4px; border:1px solid var(--border-strong); background:var(--inset); }
+  .chk.on i { background:var(--accent-deep); border-color:var(--accent-deep); }
+  .logline { padding:3px 14px; color:var(--text-2); font-size:12px; }
+  .logline.sum { padding:6px 14px; border-bottom:1px solid var(--border); }
+  .empty { padding:12px 14px; color:var(--text-2); }
+  .menu { width:260px; background:var(--raised); border:1px solid var(--border-strong); border-radius:6px; padding:4px; }
+  .menu .h { padding:8px 10px; border-bottom:1px solid var(--border); margin-bottom:4px; }
+  .menu .h b { font-weight:600; display:block; } .menu .h span { color:var(--text-2); font-size:12px; }
+  .menu div.mi { height:28px; display:flex; align-items:center; gap:8px; padding:0 10px; border-radius:4px; }
+  .menu div.mi.on { background:var(--selected); }
+  .menu .sep { height:1px; background:var(--border); margin:4px 0; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- The line icons of the web app (Lucide, ISC licence), 24 px, 1.5 px stroke. texzel_tray/gui/icons/nav-*.svg has the same paths. -->
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2.5a3 3 0 0 0-3 3v6.5a3 3 0 0 0 6 0V5.5a3 3 0 0 0-3-3Z"/><path d="M18.5 10v2a6.5 6.5 0 0 1-13 0v-2"/><path d="M12 18.5V21.5"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol>
+  <symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+</svg>
+<h1 class="sheet">{{tray_name}}: the window and the menu of the icon</h1>
+<div class="wall">
+
+<figure data-shot="menu"><figcaption>1. The menu of the tray icon, paired</figcaption>
+<div class="menu">
+  <div class="h"><b>{{name}}</b><span>Connected to {{example_host}}</span></div>
+  <div class="mi">Record Memo</div>
+  <div class="sep"></div>
+  <div class="mi">Recorders</div>
+  <div class="mi">Watch Folders</div>
+  <div class="mi">Status</div>
+  <div class="sep"></div>
+  <div class="mi">Pause Watch Folders</div>
+  <div class="mi">Quit {{tray_name}}</div>
+</div></figure>
+
+<figure data-shot="pairing"><figcaption>2. Pairing, before pairing</figcaption>
+<div class="win">
+  <div class="nav">
+    <div class="brand"><img class="m-l" src="../../texzel_tray/gui/icons/texzel-mark-primary.svg" alt=""><img class="m-d" src="../../texzel_tray/gui/icons/texzel-mark-primary-on-dark.svg" alt="">{{name}}</div>
+    <div class="it on"><svg><use href="#i-key"/></svg>Pairing</div><div class="it"><svg><use href="#i-mic"/></svg>Recorders</div><div class="it"><svg><use href="#i-folder"/></svg>Watch Folders</div><div class="it"><svg><use href="#i-activity"/></svg>Status</div>
+  </div>
+  <div class="pg">
+    <div class="bar"><h2>Pairing</h2></div>
+    <div class="body">
+      <div class="note">Pair this computer first. On your server, open Devices, then Relays, then Add a computer. Enter the address and the code it shows, or paste its link.</div>
+      <div class="form">
+        <div><label>Server address, or the pairing link</label><div class="in">https://{{example_host}}</div></div>
+        <div><label>Pairing code</label><div class="in">K7M2-QXRT</div></div>
+        <div><label>Name of this computer</label><div class="in">Laptop</div></div>
+        <div><span class="btn pri">Pair</span></div>
+        <div class="muted">The code works one time. It expires after 10 minutes.</div>
+      </div>
+    </div>
+  </div>
+</div></figure>
+
+<figure data-shot="pairing-paired"><figcaption>3. Pairing, paired</figcaption>
+<div class="win">
+  <div class="nav">
+    <div class="brand"><img class="m-l" src="../../texzel_tray/gui/icons/texzel-mark-primary.svg" alt=""><img class="m-d" src="../../texzel_tray/gui/icons/texzel-mark-primary-on-dark.svg" alt="">{{name}}</div>
+    <div class="it on"><svg><use href="#i-key"/></svg>Pairing</div><div class="it"><svg><use href="#i-mic"/></svg>Recorders<span class="count">2</span></div><div class="it"><svg><use href="#i-folder"/></svg>Watch Folders<span class="count">2</span></div><div class="it"><svg><use href="#i-activity"/></svg>Status</div>
+  </div>
+  <div class="pg">
+    <div class="bar"><h2>Pairing</h2><span class="btn">Test</span><span class="btn">Unpair</span></div>
+    <div class="body">
+      <div class="kv"><span>Server</span><span>https://{{example_host}}</span></div>
+      <div class="kv"><span>This computer</span><span>Laptop tray</span></div>
+      <div class="kv"><span>Relay ID</span><span>tr-4f3a91c2</span></div>
+      <div class="kv"><span>Connection</span><span><span class="chip ok">Connected</span></span></div>
+    </div>
+  </div>
+</div></figure>
+
+<figure data-shot="recorders"><figcaption>4. Recorders</figcaption>
+<div class="win">
+  <div class="nav">
+    <div class="brand"><img class="m-l" src="../../texzel_tray/gui/icons/texzel-mark-primary.svg" alt=""><img class="m-d" src="../../texzel_tray/gui/icons/texzel-mark-primary-on-dark.svg" alt="">{{name}}</div>
+    <div class="it"><svg><use href="#i-key"/></svg>Pairing</div><div class="it on"><svg><use href="#i-mic"/></svg>Recorders<span class="count">3</span></div><div class="it"><svg><use href="#i-folder"/></svg>Watch Folders<span class="count">2</span></div><div class="it"><svg><use href="#i-activity"/></svg>Status</div>
+  </div>
+  <div class="pg">
+    <div class="bar"><h2>Recorders</h2><span class="btn pri">Pair Recorder</span></div>
+    <div class="sec">Paired<span class="count">3</span></div>
+    <div class="body">
+      <div class="row"><span class="dot ok"></span><div class="m"><div class="ti">Omi 2 <span class="muted">Omi DK2</span></div>
+        <div class="s"><span>Held by this computer</span><span>Signal -58 dBm</span><span>Battery 82%</span><span>14 segments waiting</span><span>Order: Laptop tray, Pixel 8 (1st)</span></div></div>
+        <div class="a"><span class="btn sm">Sync Now</span></div></div>
+      <div class="row"><span class="dot proc"></span><div class="m"><div class="ti">DK2 on desk <span class="muted">Omi DK2</span></div>
+        <div class="s"><span>In range</span><span>Signal -81 dBm</span><span>Battery 64%</span><span>Order: Pixel 8, Laptop tray (2nd)</span></div></div>
+        <div class="a"><span class="btn sm">Connect Here</span></div></div>
+      <div class="row"><span class="dot"></span><div class="m"><div class="ti">Omi 1</div>
+        <div class="s"><span>Not in range since 14:02</span><span>Stock firmware: basic switching only</span></div></div>
+        <div class="a"><span class="btn sm dis">Connect Here</span></div></div>
+    </div>
+  </div>
+</div></figure>
+
+<figure data-shot="recorders-empty"><figcaption>5. Recorders, no recorders and no Bluetooth</figcaption>
+<div class="win">
+  <div class="nav">
+    <div class="brand"><img class="m-l" src="../../texzel_tray/gui/icons/texzel-mark-primary.svg" alt=""><img class="m-d" src="../../texzel_tray/gui/icons/texzel-mark-primary-on-dark.svg" alt="">{{name}}</div>
+    <div class="it"><svg><use href="#i-key"/></svg>Pairing</div><div class="it on"><svg><use href="#i-mic"/></svg>Recorders</div><div class="it"><svg><use href="#i-folder"/></svg>Watch Folders<span class="count">2</span></div><div class="it"><svg><use href="#i-activity"/></svg>Status</div>
+  </div>
+  <div class="pg">
+    <div class="bar"><h2>Recorders</h2><span class="btn dis">Pair Recorder</span></div>
+    <div class="body">
+      <div class="note warn">Bluetooth is not available on this computer: No Bluetooth adapters found. Watch folders keep working.</div>
+      <div class="empty">No recorders yet. Turn Bluetooth on, then choose Pair Recorder.</div>
+    </div>
+  </div>
+</div></figure>
+
+<figure data-shot="watch"><figcaption>6. Watch Folders</figcaption>
+<div class="win">
+  <div class="nav">
+    <div class="brand"><img class="m-l" src="../../texzel_tray/gui/icons/texzel-mark-primary.svg" alt=""><img class="m-d" src="../../texzel_tray/gui/icons/texzel-mark-primary-on-dark.svg" alt="">{{name}}</div>
+    <div class="it"><svg><use href="#i-key"/></svg>Pairing</div><div class="it"><svg><use href="#i-mic"/></svg>Recorders<span class="count">3</span></div><div class="it on"><svg><use href="#i-folder"/></svg>Watch Folders<span class="count">2</span></div><div class="it"><svg><use href="#i-activity"/></svg>Status</div>
+  </div>
+  <div class="pg">
+    <div class="bar"><h2>Watch Folders</h2><span class="btn pri">Add Folder</span></div>
+    <div class="split">
+      <div class="list">
+        <div class="row on"><span class="dot ok"></span><div class="m"><div class="ti">Call recordings</div><div class="s"><span>Scanned 14:21</span></div></div><span class="count">12</span></div>
+        <div class="row"><span class="dot warn"></span><div class="m"><div class="ti">Dictaphone card</div><div class="s"><span>Paused</span></div></div><span class="count">0</span></div>
+      </div>
+      <div class="detail">
+        <div class="note" style="padding:8px 14px">/mnt/recordings/Calls</div>
+        <div class="opts"><span class="btn sm">Scan Now</span><span class="btn sm">Pause</span><span class="btn sm">Remove</span>
+          <span class="chk on"><i></i>Move to imported/ once the server has it</span></div>
+        <div class="sec">Imports<span class="count">14</span></div>
+        <div class="logline sum">11 imported, 1 already imported, 1 skipped, 1 failed</div>
+        <div class="body">
+          <div class="row"><span class="dot ok"></span><div class="m"><div class="ti">Voice 20241125_143012.m4a</div><div class="s"><span>Imported</span><span>Date from file name</span><span>14:31</span></div></div></div>
+          <div class="row"><span class="dot proc"></span><div class="m"><div class="ti">call-priya.mp3</div><div class="s"><span>Already imported</span><span>Call with Priya</span></div></div><div class="a"><span class="btn sm">Open</span></div></div>
+          <div class="row"><span class="dot warn"></span><div class="m"><div class="ti">notes.txt</div><div class="s"><span>Skipped</span><span>Not an audio format {{name}} reads (.txt)</span></div></div></div>
+          <div class="row"><span class="dot err"></span><div class="m"><div class="ti">broken.wav</div><div class="s"><span>Failed</span><span>{{name}} could not read the file as audio</span></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div></figure>
+
+<figure data-shot="status"><figcaption>7. Status</figcaption>
+<div class="win">
+  <div class="nav">
+    <div class="brand"><img class="m-l" src="../../texzel_tray/gui/icons/texzel-mark-primary.svg" alt=""><img class="m-d" src="../../texzel_tray/gui/icons/texzel-mark-primary-on-dark.svg" alt="">{{name}}</div>
+    <div class="it"><svg><use href="#i-key"/></svg>Pairing</div><div class="it"><svg><use href="#i-mic"/></svg>Recorders<span class="count">3</span></div><div class="it"><svg><use href="#i-folder"/></svg>Watch Folders<span class="count">2</span></div><div class="it on"><svg><use href="#i-activity"/></svg>Status</div>
+  </div>
+  <div class="pg">
+    <div class="bar"><h2>Status</h2><span class="btn pri">Record Memo</span></div>
+    <div class="body">
+      <div class="kv"><span>Server</span><span><span class="chip ok">Reachable</span></span></div>
+      <div class="kv"><span>Last report</span><span>14:24:10</span></div>
+      <div class="kv"><span>Recording rules</span><span>Version 3</span></div>
+      <div class="kv"><span>This computer</span><span>Laptop, Linux 7.3</span></div>
+      <div class="kv"><span>Running for</span><span>3 h 12 min</span></div>
+      <div class="kv"><span>Memos</span><span>None waiting</span></div>
+      <div class="sec">Recent<span class="count">4</span></div>
+      <div class="logline">14:24:10 Reported to the server</div>
+      <div class="logline">14:21:02 Held Omi 2 (signal -58 dBm)</div>
+      <div class="logline">14:20:47 Memo 1 reached the server</div>
+      <div class="logline">14:12:30 Imported Voice 20241125_143012.m4a</div>
+    </div>
+  </div>
+</div></figure>
+
+<figure data-shot="status-offline"><figcaption>8. Status, the server cannot be reached</figcaption>
+<div class="win">
+  <div class="nav">
+    <div class="brand"><img class="m-l" src="../../texzel_tray/gui/icons/texzel-mark-primary.svg" alt=""><img class="m-d" src="../../texzel_tray/gui/icons/texzel-mark-primary-on-dark.svg" alt="">{{name}}</div>
+    <div class="it"><svg><use href="#i-key"/></svg>Pairing</div><div class="it"><svg><use href="#i-mic"/></svg>Recorders<span class="count">3</span></div><div class="it"><svg><use href="#i-folder"/></svg>Watch Folders<span class="count">2</span></div><div class="it on"><svg><use href="#i-activity"/></svg>Status</div>
+  </div>
+  <div class="pg">
+    <div class="bar"><h2>Status</h2><span class="btn pri">Record Memo</span></div>
+    <div class="body">
+      <div class="note err">Cannot reach the server. The tray keeps your recordings and sends them when the server is back.</div>
+      <div class="kv"><span>Server</span><span><span class="chip err">Not reachable</span></span></div>
+      <div class="kv"><span>Last report</span><span>13:58:10</span></div>
+      <div class="kv"><span>Memos</span><span>1 waiting to be sent</span></div>
+    </div>
+  </div>
+</div></figure>
+
+<figure data-shot="menu-update"><figcaption>9. The menu of the tray icon, an update is ready (the entry is not there otherwise)</figcaption>
+<div class="menu">
+  <div class="h"><b>{{name}}</b><span>Connected to {{example_host}}</span></div>
+  <div class="mi">Update Available: Version 0.2.0</div>
+  <div class="sep"></div>
+  <div class="mi">Record Memo</div>
+  <div class="sep"></div>
+  <div class="mi">Recorders</div>
+  <div class="mi">Watch Folders</div>
+  <div class="mi">Status</div>
+  <div class="sep"></div>
+  <div class="mi">Pause Watch Folders</div>
+  <div class="mi">Quit {{tray_name}}</div>
+</div></figure>
+
+<figure data-shot="status-update"><figcaption>10. Status, an update is ready</figcaption>
+<div class="win">
+  <div class="nav">
+    <div class="brand"><img class="m-l" src="../../texzel_tray/gui/icons/texzel-mark-primary.svg" alt=""><img class="m-d" src="../../texzel_tray/gui/icons/texzel-mark-primary-on-dark.svg" alt="">{{name}}</div>
+    <div class="it"><svg><use href="#i-key"/></svg>Pairing</div><div class="it"><svg><use href="#i-mic"/></svg>Recorders<span class="count">3</span></div><div class="it"><svg><use href="#i-folder"/></svg>Watch Folders<span class="count">2</span></div><div class="it on"><svg><use href="#i-activity"/></svg>Status</div>
+  </div>
+  <div class="pg">
+    <div class="bar"><h2>Status</h2><span class="btn pri">Record Memo</span></div>
+    <div class="body">
+      <div class="sec">Update</div>
+      <div class="row"><span class="dot proc"></span><div class="m"><div class="ti">Version 0.2.0 is ready</div>
+        <div class="s"><span>You have version 0.1.0</span><span>Checked 14:02</span></div></div>
+        <div class="a"><span class="btn sm">Check Now</span><span class="btn sm">Update</span></div></div>
+      <div class="note">The update is checked before it installs. If the new version does not start, {{tray_name}} goes back to version 0.1.0.</div>
+      <div class="kv"><span>Server</span><span><span class="chip ok">Reachable</span></span></div>
+      <div class="kv"><span>Last report</span><span>14:24:10</span></div>
+      <div class="kv"><span>Recording rules</span><span>Version 3</span></div>
+      <div class="kv"><span>This computer</span><span>Laptop, Linux 7.3</span></div>
+    </div>
+  </div>
+</div></figure>
+
+<figure data-shot="status-updated"><figcaption>11. Status, after an update (the old version is kept)</figcaption>
+<div class="win">
+  <div class="nav">
+    <div class="brand"><img class="m-l" src="../../texzel_tray/gui/icons/texzel-mark-primary.svg" alt=""><img class="m-d" src="../../texzel_tray/gui/icons/texzel-mark-primary-on-dark.svg" alt="">{{name}}</div>
+    <div class="it"><svg><use href="#i-key"/></svg>Pairing</div><div class="it"><svg><use href="#i-mic"/></svg>Recorders<span class="count">3</span></div><div class="it"><svg><use href="#i-folder"/></svg>Watch Folders<span class="count">2</span></div><div class="it on"><svg><use href="#i-activity"/></svg>Status</div>
+  </div>
+  <div class="pg">
+    <div class="bar"><h2>Status</h2><span class="btn pri">Record Memo</span></div>
+    <div class="body">
+      <div class="sec">Update</div>
+      <div class="row"><span class="dot ok"></span><div class="m"><div class="ti">{{tray_name}} is up to date</div>
+        <div class="s"><span>Version 0.2.0 is active. Restart the tray to use it.</span><span>Checked 14:09</span><span>Version 0.1.0 is kept</span></div></div>
+        <div class="a"><span class="btn sm">Check Now</span><span class="btn sm">Go Back</span></div></div>
+      <div class="kv"><span>Server</span><span><span class="chip ok">Reachable</span></span></div>
+      <div class="kv"><span>Last report</span><span>14:24:10</span></div>
+    </div>
+  </div>
+</div></figure>
+
+<figure data-shot="status-rolled-back"><figcaption>12. Status, the new version did not start and the old one is back</figcaption>
+<div class="win">
+  <div class="nav">
+    <div class="brand"><img class="m-l" src="../../texzel_tray/gui/icons/texzel-mark-primary.svg" alt=""><img class="m-d" src="../../texzel_tray/gui/icons/texzel-mark-primary-on-dark.svg" alt="">{{name}}</div>
+    <div class="it"><svg><use href="#i-key"/></svg>Pairing</div><div class="it"><svg><use href="#i-mic"/></svg>Recorders<span class="count">3</span></div><div class="it"><svg><use href="#i-folder"/></svg>Watch Folders<span class="count">2</span></div><div class="it on"><svg><use href="#i-activity"/></svg>Status</div>
+  </div>
+  <div class="pg">
+    <div class="bar"><h2>Status</h2><span class="btn pri">Record Memo</span></div>
+    <div class="body">
+      <div class="sec">Update</div>
+      <div class="note warn">Version 0.2.0 did not start. It stopped with code 1. {{tray_name}} went back to version 0.1.0.</div>
+      <div class="row"><span class="dot proc"></span><div class="m"><div class="ti">Version 0.2.0 is ready</div>
+        <div class="s"><span>You have version 0.1.0</span><span>Checked 14:02</span></div></div>
+        <div class="a"><span class="btn sm">Check Now</span><span class="btn sm">Update</span></div></div>
+      <div class="kv"><span>Server</span><span><span class="chip ok">Reachable</span></span></div>
+      <div class="kv"><span>Last report</span><span>14:24:10</span></div>
+    </div>
+  </div>
+</div></figure>
+
+</div>
+</body>
+</html>

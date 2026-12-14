@@ -1,0 +1,1 @@
+{"adv_phase":"slow","at":{"clock_ms":1700003600000,"mono_ms":3600000},"battery_pct":82,"charging":false,"device_id":"dk2-0001","pending":{"context":0,"instruction":-1},"policy_version":1,"protocol":1,"recording":false,"storage":{"lost_unconfirmed":0,"state":"ok","total_bytes":32000000000,"unconfirmed":0,"used_bytes":4200000,"worst_stall_ms":180}}

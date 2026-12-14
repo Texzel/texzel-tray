@@ -1,0 +1,12 @@
+[Unit]
+Description=Daily re-signing of the Texzel update timestamp
+
+[Timer]
+# The timestamp lives 7 days. A daily run leaves a margin of 6 missed days.
+OnCalendar=daily
+RandomizedDelaySec=30min
+# Run at the next start if the box was off at the scheduled time.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

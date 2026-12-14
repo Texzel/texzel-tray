@@ -1,0 +1,60 @@
+[project]
+name = "texzel-tray"
+version = "0.1.0"
+description = "The Texzel tray: sends audio from watched folders, Bluetooth recorders and a memo key to your own Texzel server. Works on Linux."
+requires-python = ">=3.12,<3.13"
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE", "NOTICE"]
+dependencies = [
+    "httpx>=0.27",
+    "bleak>=0.22",
+    "watchdog>=5.0",
+    "cryptography>=43",
+    "keyring>=25",
+    "tuf>=7.0.1",
+    "texzel-proto[sim]",
+    "smpclient[ble]>=7.5,<8",
+]
+
+[project.optional-dependencies]
+# The windows and the tray icon. The relay and the watch folders run without them (headless).
+gui = ["PySide6-Essentials>=6.8"]
+# The memo recorder (the Instruction hotkey): a microphone, and an Opus encoder.
+memo = ["soundfile>=0.13", "sounddevice>=0.5", "numpy>=2.1"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pydantic>=2.9",
+    "playwright==1.64.0",
+    "soundfile>=0.13",
+    "numpy>=2.1",
+    "PySide6-Essentials>=6.8",
+    "texzel-updates",
+]
+
+[tool.uv.sources]
+# Not on PyPI yet: a vendored copy of the tag (vendor/texzel-proto/VENDOR.toml). tools/vendor_check.py keeps it exact.
+texzel-proto = { path = "vendor/texzel-proto" }
+# Tests only: builds the signed test repositories with the real release tool (vendor/texzel-updates/VENDOR.toml). The tray itself checks with python-tuf.
+texzel-updates = { path = "vendor/texzel-updates" }
+
+[project.scripts]
+texzel-tray = "texzel_tray.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["texzel_tray"]
+# The hash locked dependency list that RELEASING.md makes before the build. It is not committed, so the build must be told to take it.
+artifacts = ["texzel_tray/requirements.lock"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-m 'not e2e and not bluez'"
+markers = [
+    "e2e: runs the tray against a throwaway texzel-server (tests/e2e, `pytest -m e2e`)",
+    "bluez: needs a BlueZ controller (a virtual one is enough, see docs/bringup-tray.md)",
+]

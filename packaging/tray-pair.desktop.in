@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name={{tray_name}} pairing link
+Comment=Opens a {{link_scheme}}://pair link from the server's Add a computer dialog
+Exec={{command}} pair %u
+Icon={{command}}
+Terminal=true
+NoDisplay=true
+MimeType={{mime_types}}

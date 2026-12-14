@@ -1,0 +1,701 @@
+{
+  "$defs": {
+    "CueMark": {
+      "additionalProperties": false,
+      "description": "A cue that sounded or buzzed during a segment, as an offset from its start and how long it lasts (the DK2 hears its own tones).",
+      "properties": {
+        "at_ms": {
+          "minimum": 0,
+          "title": "At Ms",
+          "type": "integer"
+        },
+        "len_ms": {
+          "minimum": 0,
+          "title": "Len Ms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "at_ms",
+        "len_ms"
+      ],
+      "title": "CueMark",
+      "type": "object"
+    },
+    "NoteAck": {
+      "additionalProperties": false,
+      "description": "The answer to `mark_sent` and `confirm`: the segments the command named are now in that state (or past it, or gone, which a\nrepeated command meets). A relay that does not see it repeats the command; nothing is harmed. Only `confirm` lets the device free audio.",
+      "properties": {
+        "cmd": {
+          "enum": [
+            "mark_sent",
+            "confirm",
+            "power_off",
+            "cue"
+          ],
+          "title": "Cmd",
+          "type": "string"
+        },
+        "kind": {
+          "anyOf": [
+            {
+              "enum": [
+                "done",
+                "error",
+                "processing",
+                "conversation_over"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Only for the answer to `cue`: the cue that was asked for",
+          "title": "Type"
+        },
+        "note": {
+          "const": "ack",
+          "default": "ack",
+          "title": "Note",
+          "type": "string"
+        },
+        "segments": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/SegmentRef"
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The segments a `mark_sent` or `confirm` named; never present for `power_off` or `cue`",
+          "title": "Segments"
+        }
+      },
+      "required": [
+        "cmd"
+      ],
+      "title": "NoteAck",
+      "type": "object"
+    },
+    "NoteGap": {
+      "additionalProperties": false,
+      "description": "A stretch with no storage (card pulled): the gap is logged with its times.",
+      "properties": {
+        "end": {
+          "$ref": "#/$defs/Stamp"
+        },
+        "note": {
+          "const": "gap",
+          "default": "gap",
+          "title": "Note",
+          "type": "string"
+        },
+        "start": {
+          "$ref": "#/$defs/Stamp"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "title": "NoteGap",
+      "type": "object"
+    },
+    "NoteListen": {
+      "additionalProperties": false,
+      "description": "The notes of `listen`, each with `cmd` listen and the thread id. `started` and `refused` answer the command. `timeout` (nobody spoke within `wait_s`) and\n`stopped` (the owner pressed before speaking) come by themselves, and the capture is dropped. If the owner does speak, there is no note: the turn is a segment.",
+      "properties": {
+        "cmd": {
+          "const": "listen",
+          "default": "listen",
+          "title": "Cmd",
+          "type": "string"
+        },
+        "note": {
+          "enum": [
+            "started",
+            "refused",
+            "timeout",
+            "stopped"
+          ],
+          "title": "Note",
+          "type": "string"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "enum": [
+                "busy",
+                "low_battery",
+                "storage_error",
+                "power_off"
+              ],
+              "type": "string"
+            },
+            {
+              "const": "button",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "`refused` says why; `stopped` says button; the others have none",
+          "title": "Reason"
+        },
+        "thread_id": {
+          "pattern": "^[A-Za-z0-9_.:-]{1,15}$",
+          "title": "Thread Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "note",
+        "thread_id"
+      ],
+      "title": "NoteListen",
+      "type": "object"
+    },
+    "NoteLost": {
+      "additionalProperties": false,
+      "description": "Unconfirmed audio had to be overwritten; the Devices page and Activity say exactly what was lost.",
+      "properties": {
+        "note": {
+          "const": "lost",
+          "default": "lost",
+          "title": "Note",
+          "type": "string"
+        },
+        "recording_id": {
+          "title": "Recording Id",
+          "type": "string"
+        },
+        "seqs": {
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 1,
+          "title": "Seqs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "recording_id",
+        "seqs"
+      ],
+      "title": "NoteLost",
+      "type": "object"
+    },
+    "NoteOffer": {
+      "additionalProperties": false,
+      "description": "The answer to `offer`: a page of at most `OFFER_PAGE` entries from index `start`, of `total` entries in all.",
+      "properties": {
+        "note": {
+          "const": "offer",
+          "default": "offer",
+          "title": "Note",
+          "type": "string"
+        },
+        "segments": {
+          "items": {
+            "$ref": "#/$defs/OfferedSegment"
+          },
+          "maxItems": 2,
+          "title": "Segments",
+          "type": "array"
+        },
+        "start": {
+          "maximum": 255,
+          "minimum": 0,
+          "title": "Start",
+          "type": "integer"
+        },
+        "tag": {
+          "maximum": 65535,
+          "minimum": 0,
+          "title": "Tag",
+          "type": "integer"
+        },
+        "total": {
+          "maximum": 255,
+          "minimum": 0,
+          "title": "Total",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "tag",
+        "start",
+        "total",
+        "segments"
+      ],
+      "title": "NoteOffer",
+      "type": "object"
+    },
+    "NotePriorityReady": {
+      "additionalProperties": false,
+      "description": "A memo capture closed, or its pieces are ready, on an open connection: the relay pulls at once.",
+      "properties": {
+        "note": {
+          "const": "priority_ready",
+          "default": "priority_ready",
+          "title": "Note",
+          "type": "string"
+        },
+        "recording_id": {
+          "title": "Recording Id",
+          "type": "string"
+        },
+        "segments": {
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 1,
+          "title": "Segments",
+          "type": "array"
+        }
+      },
+      "required": [
+        "recording_id",
+        "segments"
+      ],
+      "title": "NotePriorityReady",
+      "type": "object"
+    },
+    "NoteSegmentRead": {
+      "additionalProperties": false,
+      "description": "The answer to `read_segment`: what the frames that follow carry. Frames follow only when `status` is `ok`.",
+      "properties": {
+        "length": {
+          "description": "Bytes that follow, after clamping to the end of the segment; 0 unless `ok`",
+          "minimum": 0,
+          "title": "Length",
+          "type": "integer"
+        },
+        "note": {
+          "const": "segment_read",
+          "default": "segment_read",
+          "title": "Note",
+          "type": "string"
+        },
+        "offset": {
+          "minimum": 0,
+          "title": "Offset",
+          "type": "integer"
+        },
+        "recording_id": {
+          "title": "Recording Id",
+          "type": "string"
+        },
+        "seq": {
+          "minimum": 0,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "size": {
+          "description": "Bytes in the segment; their sha256 is the segment's `sha256`",
+          "minimum": 0,
+          "title": "Size",
+          "type": "integer"
+        },
+        "status": {
+          "description": "gone: no such segment or its audio was freed; not_closed: still being written; bad_range: offset past the end",
+          "enum": [
+            "ok",
+            "gone",
+            "not_closed",
+            "bad_range"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "tag": {
+          "maximum": 65535,
+          "minimum": 0,
+          "title": "Tag",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "recording_id",
+        "seq",
+        "tag",
+        "size",
+        "offset",
+        "length",
+        "status"
+      ],
+      "title": "NoteSegmentRead",
+      "type": "object"
+    },
+    "NoteStorage": {
+      "additionalProperties": false,
+      "description": "Storage crossed 80% (`warn`), reached the full policy (`full`), or has a problem (`no_storage`, `io_error`, `foreign_card`).",
+      "properties": {
+        "level": {
+          "enum": [
+            "warn",
+            "full",
+            "no_storage",
+            "io_error",
+            "foreign_card",
+            "blank_card"
+          ],
+          "title": "Level",
+          "type": "string"
+        },
+        "note": {
+          "const": "storage",
+          "default": "storage",
+          "title": "Note",
+          "type": "string"
+        },
+        "used_pct": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Used Pct",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "level",
+        "used_pct"
+      ],
+      "title": "NoteStorage",
+      "type": "object"
+    },
+    "OfferedSegment": {
+      "additionalProperties": false,
+      "description": "One entry of an offer: a segment index entry (`SegmentRecord` without the protocol and device id, which the link already gives) and its size.",
+      "properties": {
+        "action": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_.:-]{1,15}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The action id the policy gave the pattern; for a turn, the id of the `listen` command",
+          "title": "Action"
+        },
+        "class": {
+          "enum": [
+            "instruction",
+            "context",
+            "normal"
+          ],
+          "title": "Class",
+          "type": "string"
+        },
+        "context_for": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Context For"
+        },
+        "cue_marks": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/CueMark"
+              },
+              "maxItems": 3,
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "When a cue sounded, so the server cuts 150 ms around each before ASR",
+          "title": "Cue Marks"
+        },
+        "length_ms": {
+          "exclusiveMinimum": 0,
+          "title": "Length Ms",
+          "type": "integer"
+        },
+        "packets": {
+          "exclusiveMinimum": 0,
+          "title": "Packets",
+          "type": "integer"
+        },
+        "press": {
+          "anyOf": [
+            {
+              "enum": [
+                "single",
+                "double",
+                "triple",
+                "hold"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The pattern that started the capture. Left out for a turn opened by `listen`",
+          "title": "Press"
+        },
+        "ptt_pressed_at": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Stamp"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "ptt_released_at": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Stamp"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "ptt_span": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PttSpan"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "recording_id": {
+          "maxLength": 32,
+          "minLength": 1,
+          "title": "Recording Id",
+          "type": "string"
+        },
+        "seq": {
+          "minimum": 0,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "size": {
+          "description": "Bytes of the stored segment; what `read_segment` will deliver",
+          "minimum": 0,
+          "title": "Size",
+          "type": "integer"
+        },
+        "start": {
+          "$ref": "#/$defs/Stamp"
+        },
+        "state": {
+          "enum": [
+            "new",
+            "sent",
+            "confirmed"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "thread_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_.:-]{1,15}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Only for a turn opened by `listen`: the thread the command named",
+          "title": "Thread Id"
+        },
+        "turn": {
+          "anyOf": [
+            {
+              "maximum": 65535,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Only for a turn, when the command named one",
+          "title": "Turn"
+        },
+        "wall_start_ms": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Wall Start Ms"
+        }
+      },
+      "required": [
+        "recording_id",
+        "seq",
+        "start",
+        "length_ms",
+        "packets",
+        "sha256",
+        "state",
+        "class",
+        "size"
+      ],
+      "title": "OfferedSegment",
+      "type": "object"
+    },
+    "PttSpan": {
+      "additionalProperties": false,
+      "description": "Marks the stretch of an ambient segment that was written while a memo was captured; the server cuts it (WP-18 span model).",
+      "properties": {
+        "end_ms": {
+          "minimum": 0,
+          "title": "End Ms",
+          "type": "integer"
+        },
+        "start_ms": {
+          "description": "Offset into the segment",
+          "minimum": 0,
+          "title": "Start Ms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "start_ms",
+        "end_ms"
+      ],
+      "title": "PttSpan",
+      "type": "object"
+    },
+    "SegmentRef": {
+      "additionalProperties": false,
+      "properties": {
+        "recording_id": {
+          "maxLength": 32,
+          "minLength": 1,
+          "title": "Recording Id",
+          "type": "string"
+        },
+        "seqs": {
+          "items": {
+            "type": "integer"
+          },
+          "maxItems": 64,
+          "minItems": 1,
+          "title": "Seqs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "recording_id",
+        "seqs"
+      ],
+      "title": "SegmentRef",
+      "type": "object"
+    },
+    "Stamp": {
+      "additionalProperties": false,
+      "description": "A moment on the wearable: its clock (corrected by the relay on sync) and its monotonic counter.",
+      "properties": {
+        "clock_ms": {
+          "minimum": 0,
+          "title": "Clock Ms",
+          "type": "integer"
+        },
+        "mono_ms": {
+          "minimum": 0,
+          "title": "Mono Ms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "clock_ms",
+        "mono_ms"
+      ],
+      "title": "Stamp",
+      "type": "object"
+    }
+  },
+  "$id": "https://texzel.local/protocol/v1/notification.json",
+  "discriminator": {
+    "mapping": {
+      "ack": "#/$defs/NoteAck",
+      "gap": "#/$defs/NoteGap",
+      "lost": "#/$defs/NoteLost",
+      "offer": "#/$defs/NoteOffer",
+      "priority_ready": "#/$defs/NotePriorityReady",
+      "refused": "#/$defs/NoteListen",
+      "segment_read": "#/$defs/NoteSegmentRead",
+      "started": "#/$defs/NoteListen",
+      "stopped": "#/$defs/NoteListen",
+      "storage": "#/$defs/NoteStorage",
+      "timeout": "#/$defs/NoteListen"
+    },
+    "propertyName": "note"
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/NotePriorityReady"
+    },
+    {
+      "$ref": "#/$defs/NoteStorage"
+    },
+    {
+      "$ref": "#/$defs/NoteLost"
+    },
+    {
+      "$ref": "#/$defs/NoteGap"
+    },
+    {
+      "$ref": "#/$defs/NoteSegmentRead"
+    },
+    {
+      "$ref": "#/$defs/NoteAck"
+    },
+    {
+      "$ref": "#/$defs/NoteOffer"
+    },
+    {
+      "$ref": "#/$defs/NoteListen"
+    }
+  ]
+}

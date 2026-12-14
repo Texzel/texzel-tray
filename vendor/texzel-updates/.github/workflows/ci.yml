@@ -1,0 +1,35 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The package needs Python 3.11 or newer (tomllib).
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      # The extension key tests read the keys back with texzel-ext's own code. Pinned to the first public tag that has tufkeys.
+      - uses: actions/checkout@v4
+        with:
+          repository: Texzel/texzel-ext
+          ref: v0.3.0
+          path: texzel-ext
+      - uses: astral-sh/setup-uv@v5
+      - name: Install Python
+        run: uv python install ${{ matrix.python-version }}
+      - name: Run the CI steps
+        # Set SCRUB_FLAGS to --neutral for a neutral repo. IMPORT_NAME is only needed when it differs from the project name.
+        env:
+          UV_PYTHON: ${{ matrix.python-version }}
+          PYTHON: python${{ matrix.python-version }}
+          SCRUB_FLAGS: ""
+          TEXZEL_EXT_SRC: ${{ github.workspace }}/texzel-ext/src
+        run: bash tools/ci.sh

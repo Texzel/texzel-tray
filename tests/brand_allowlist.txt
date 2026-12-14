@@ -1,0 +1,10 @@
+# Strings that write the product name on purpose. The brand lint (tests/test_brand.py) skips a line when the path glob matches the
+# file and the text appears on that line. Every entry needs a reason. Format:  path glob | text on the line | reason
+texzel_tray/machine.py | "texzel-tray" | The name of the installed package (the distribution). It is an identifier, and nobody reads it.
+texzel_tray/store.py | DEFAULT_MIRRORS | The address of the signed release list. It is a web address, not a name shown to people.
+texzel_tray/tufclient.py | .get("texzel") | The key of the Texzel fields in a signed target (`custom.texzel`, fixed by the release tool). It is a data key, not shown to people.
+texzel_tray/firmware_target.py | .get("texzel") | The key of the Texzel fields in a signed target (`custom.texzel`, fixed by the release tool). It is a data key, not shown to people.
+texzel_tray/firmware_target.py | texzel-fw- | The file name of a firmware release in the signed list (`fw/<board>/<channel>/texzel-fw-<version>.bin`, fixed by the release tool). It is a path, not shown to people.
+texzel_tray/gui/theme.py | "Texzel Sinhala" | The family name that the font file reports (Noto Sans Sinhala at 90 percent). Qt finds the font by this name. It is not shown to people.
+texzel_tray/gui/theme.py | texzel-mark- | The file names of the mark files, as the brand kit names them. They are paths, not shown to people.
+design/tray/index.html.in | texzel-mark- | The file names of the mark files in the mock, the same files as theme.py. They are paths, not shown to people.

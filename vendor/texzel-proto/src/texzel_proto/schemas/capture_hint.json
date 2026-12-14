@@ -1,0 +1,37 @@
+{
+  "$id": "https://texzel.local/protocol/v1/capture_hint.json",
+  "additionalProperties": false,
+  "properties": {
+    "app": {
+      "default": "",
+      "description": "The name of the app that opened the mic. Only data: the server never needs a list of meeting apps",
+      "maxLength": 80,
+      "title": "App",
+      "type": "string"
+    },
+    "protocol": {
+      "const": 1,
+      "default": 1,
+      "title": "Protocol",
+      "type": "integer"
+    },
+    "relay_id": {
+      "maxLength": 32,
+      "minLength": 1,
+      "title": "Relay Id",
+      "type": "string"
+    },
+    "since_ms": {
+      "description": "Epoch ms on the source when the mic stream opened",
+      "minimum": 0,
+      "title": "Since Ms",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "relay_id",
+    "since_ms"
+  ],
+  "title": "CaptureHint",
+  "type": "object"
+}

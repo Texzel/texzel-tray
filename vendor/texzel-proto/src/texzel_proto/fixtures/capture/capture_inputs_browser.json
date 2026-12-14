@@ -1,0 +1,1 @@
+{"inputs":[{"channels":1,"id":"mic:default","kind":"mic","label":"Microphone","note":"","present":true},{"channels":2,"id":"tab","kind":"tab","label":"Sound of a tab","note":"","present":true}],"protocol":1,"relay_id":"browser-1","source":"browser"}
