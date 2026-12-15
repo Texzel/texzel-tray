@@ -20,9 +20,7 @@ How to sign:
 
    `I have read the CLA Document and I hereby sign the CLA`
 
-4. The owner signs too, in a reply. The agreement starts when both have signed.
-
-You sign only once.
+That is all. You sign only once, and the owner has already signed.
 
 ## The licence of your change
 

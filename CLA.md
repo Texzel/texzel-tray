@@ -1,6 +1,6 @@
 # Texzel Individual Contributor Licence Agreement
 
-Thank you for your interest in Texzel. This agreement is between you and Sajid Ahamed (the "Owner"). It covers what you send to the Texzel repositories (`texzel`, `texzel-app`, `texzel-tray`, `texzel-fw`, `texzel-ext`, `texzel-proto` and `texzel-updates`, and any other repository that the Owner names). It lets the Owner use your work in the open source release and in the paid commercial licence.
+Thank you for your interest in Texzel. This agreement is between you and Sajid Ahamed (the "Owner"). It covers what you send to these Texzel repositories: `texzel` (the server), `texzel-app` and `texzel-tray`. It lets the Owner use your work in the open source release and in the paid commercial licence.
 
 You keep the copyright in your work, and you keep the right to be named as its author. You do not give them away. You give the Owner the rights below.
 
@@ -47,19 +47,17 @@ If you write code as part of your job, or your employer can claim your work, get
 
 ## 8. How to sign
 
-This agreement needs two signatures: yours and the Owner's. It starts when both have signed. You sign once. The signatures cover every Texzel repository and every Contribution that you send now or later.
+The Owner has already signed this agreement (see below). It starts when you sign. You sign once. Your signature covers these repositories and every Contribution that you send now or later.
 
 1. Open a pull request.
 2. The Owner asks you to sign, in a comment. Reply with this sentence, in one line, exactly:
 
    `I have read the CLA Document and I hereby sign the CLA`
 
-3. The Owner signs too, with this reply:
+3. The Owner records your GitHub name, the date and the version of this text.
 
-   `I sign the CLA for the Owner. Sajid Ahamed`
+You can also sign by email. Send licensing@texzel.com a message that holds the sentence in step 2, your full name and your GitHub name.
 
-4. The Owner records your GitHub name, the date and the version of this text.
+**Signed in advance by the Owner:** Sajid Ahamed, 15 December 2026. This signature counts for every person who signs this version.
 
-You can also sign by email. Send licensing@texzel.com a message that holds the sentence in step 2, your full name and your GitHub name. The Owner signs in the answer.
-
-Version 1.1, December 2026.
+Version 1.2, 15 December 2026.
