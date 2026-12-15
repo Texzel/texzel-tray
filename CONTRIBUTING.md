@@ -10,7 +10,7 @@ Thank you for helping. This page tells you how to send a change.
 
 ## Sign the CLA
 
-Every contributor signs the Contributor Licence Agreement once (see [CLA.md](CLA.md)). You keep your copyright. The agreement lets the owner, Sajid Ahamed, offer your work under the open source licence and under other licences.
+Every contributor signs the Contributor Licence Agreement once (see [CLA.md](CLA.md)). You keep your copyright and the right to be named as the author. The agreement lets the owner, Sajid Ahamed, offer your work under the open source licence and under other licences.
 
 How to sign:
 
@@ -19,6 +19,8 @@ How to sign:
 3. Reply with this sentence, in one line:
 
    `I have read the CLA Document and I hereby sign the CLA`
+
+4. The owner signs too, in a reply. The agreement starts when both have signed.
 
 You sign only once.
 

@@ -1,8 +1,8 @@
 # Texzel Individual Contributor Licence Agreement
 
-Thank you for your interest in Texzel. This agreement is between you and Sajid Ahamed (the "Owner"). It covers what you send to the Texzel repositories (`texzel`, `texzel-app`, `texzel-tray` and `texzel-fw`, and any other repository that the Owner names). It lets the Owner use your work in the open source release and in the paid commercial licence.
+Thank you for your interest in Texzel. This agreement is between you and Sajid Ahamed (the "Owner"). It covers what you send to the Texzel repositories (`texzel`, `texzel-app`, `texzel-tray`, `texzel-fw`, `texzel-ext`, `texzel-proto` and `texzel-updates`, and any other repository that the Owner names). It lets the Owner use your work in the open source release and in the paid commercial licence.
 
-You keep the copyright in your work. You do not give it away. You give the Owner the rights below.
+You keep the copyright in your work, and you keep the right to be named as its author. You do not give them away. You give the Owner the rights below.
 
 ## 1. Words used here
 
@@ -47,15 +47,19 @@ If you write code as part of your job, or your employer can claim your work, get
 
 ## 8. How to sign
 
-Sign once. The signature covers every Texzel repository and every Contribution that you send now or later.
+This agreement needs two signatures: yours and the Owner's. It starts when both have signed. You sign once. The signatures cover every Texzel repository and every Contribution that you send now or later.
 
 1. Open a pull request.
-2. The owner asks you to sign, in a comment. Reply with this sentence, in one line, exactly:
+2. The Owner asks you to sign, in a comment. Reply with this sentence, in one line, exactly:
 
    `I have read the CLA Document and I hereby sign the CLA`
 
-3. The owner records your GitHub name, the date and the version of this text.
+3. The Owner signs too, with this reply:
 
-You can also sign by email. Send licensing@texzel.com a message that holds the sentence above, your full name and your GitHub name.
+   `I sign the CLA for the Owner. Sajid Ahamed`
 
-Version 1.0, 2026.
+4. The Owner records your GitHub name, the date and the version of this text.
+
+You can also sign by email. Send licensing@texzel.com a message that holds the sentence in step 2, your full name and your GitHub name. The Owner signs in the answer.
+
+Version 1.1, December 2026.
